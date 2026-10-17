@@ -1,4 +1,5 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
+import { MotionConfig } from 'framer-motion';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { AppProvider, useApp } from './context';
 import { queryClient } from './api/queryClient';
@@ -136,11 +137,13 @@ VITE_TELEGRAM_AUTH_API_URL=...`}</pre>
 const App = () => {
   if (!firebaseConfigured) return <SetupScreen />;
   return (
+    <MotionConfig reducedMotion="user">
     <QueryClientProvider client={queryClient}>
       <AppProvider>
         <AppShell />
       </AppProvider>
     </QueryClientProvider>
+    </MotionConfig>
   );
 };
 

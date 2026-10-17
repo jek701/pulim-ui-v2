@@ -6,7 +6,7 @@
   padding: 16px 16px calc(var(--nav-total) + 20px);
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: var(--card-gap);
 }
 
 .pageHeader {
@@ -18,8 +18,8 @@
 
 .pageHeader h1 {
   margin: 0;
-  font-size: 25px;
-  font-weight: 800;
+  font-size: var(--title-size);
+  font-weight: 700;
   line-height: 1.15;
   letter-spacing: -0.5px;
   color: var(--text);
@@ -43,8 +43,8 @@
 /* ── Summary ── */
 .summary {
   background: var(--surface);
-  border-radius: var(--r-lg);
-  padding: 18px 20px;
+  border-radius: var(--r-card);
+  padding: 16px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -117,15 +117,18 @@
 
 .card {
   background: var(--surface);
-  border-radius: var(--r);
+  border: 1px solid var(--border);
+  border-radius: var(--r-card);
   padding: 12px 14px;
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto 44px;
   align-items: center;
-  justify-content: space-between;
-  gap: 10px;
+  gap: 8px;
+  min-height: 76px;
 }
 
 .cardInactive { opacity: 0.5; }
+.cardInactive .cardLeft { grid-column: 1 / span 2; }
 
 .cardLeft {
   display: flex;
@@ -171,8 +174,9 @@
   display: flex;
   flex-direction: column;
   align-items: flex-end;
-  gap: 4px;
+  gap: 3px;
   flex-shrink: 0;
+  text-align: right;
 }
 
 .dueDate {
@@ -187,6 +191,7 @@
 .dueFull {
   font-size: 10px;
   color: var(--text3);
+  white-space: nowrap;
 }
 
 /* ── Actions ── */
@@ -361,7 +366,7 @@
   height: 20px;
   border-radius: 50%;
   background: #fff;
-  transition: transform 0.2s;
+  transition: transform 0.2s, scale var(--duration-press) var(--ease-out);
 }
 
 .toggleOn .toggleThumb { transform: translateX(18px); }
@@ -464,4 +469,20 @@
   color: var(--text3);
   text-align: center;
   padding: 20px 0;
+}
+
+.moreBtn { display: grid; place-items: center; width: 44px; height: 44px; color: var(--text3); border-radius: 12px; align-self: center; }
+.moreBtn:active { background: var(--surface2); }
+.additional { border-top: 1px solid var(--border); padding-top: 16px; }
+.additional summary { min-height: 44px; cursor: pointer; color: var(--text2); font-size: 14px; }
+.additional[open] > :not(summary) { margin-top: 16px; }
+.name { font-weight: 600; letter-spacing: -.015em; }
+
+/* Give long names/rates room on smaller phones without shrinking touch targets. */
+@media (max-width: 360px) {
+  .card { grid-template-columns: minmax(0, 1fr) 44px; row-gap: 4px; }
+  .cardLeft { grid-column: 1; grid-row: 1; }
+  .cardRight { grid-column: 1; grid-row: 2; flex-direction: row; align-items: baseline; justify-content: flex-start; gap: 6px; padding-left: 52px; text-align: left; }
+  .moreBtn { grid-column: 2; grid-row: 1 / span 2; }
+  .cardInactive .cardLeft { grid-column: 1; }
 }

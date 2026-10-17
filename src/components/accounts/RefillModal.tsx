@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import type { Card, Currency } from '../../types';
 import { formatAmount } from '../../utils/format';
 import { NumberInput } from '../NumberInput';
-import { Select } from '../FormField';
+import AccountPicker from './AccountPicker';
 import Modal from '../Modal';
 import styles from '../plastic/forms.module.css';
 
@@ -68,6 +68,7 @@ const RefillModal = ({ card, cards, onRefill, onClose }: Props) => {
 
   return (
     <Modal
+      draft={{sourceId, amountStr}}
       title={t('cards.refill_title', { name: card.name })}
       onClose={onClose}
       footer={
@@ -98,15 +99,15 @@ const RefillModal = ({ card, cards, onRefill, onClose }: Props) => {
         <p className={styles.fieldHint}>{t('cards.refill_no_source', { currency: card.currency })}</p>
       ) : (
         <>
-          <Select
+          <AccountPicker
             label={t('cards.refill_from')}
             value={sourceId}
-            onChange={e => setSourceId(e.target.value)}
-            options={sources.map(c => ({ value: c.id, label: `${c.name} (${formatAmount(c.balance, c.currency)})` }))}
+            onChange={setSourceId}
+            cards={sources}
           />
           <div>
             <label className={styles.fieldLabel}>{t('cards.refill_amount', { currency: card.currency })}</label>
-            <NumberInput className={styles.numInput} placeholder="0" value={amountStr} onChange={setAmountStr} />
+            <NumberInput aria-label={t('cards.refill_amount', { currency: card.currency })} className={styles.numInput} placeholder="0" value={amountStr} onChange={setAmountStr} />
             <div className={styles.amountChips}>
               {(REFILL_CHIPS[card.currency] ?? REFILL_CHIPS.UZS)
                 .filter(v => v <= max)

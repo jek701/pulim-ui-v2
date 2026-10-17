@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import type { Card, SavingsGoal } from '../../types';
 import { formatAmount } from '../../utils/format';
 import Modal from '../Modal';
-import { Select } from '../FormField';
+import AccountPicker from '../accounts/AccountPicker';
 import { NumberInput } from '../NumberInput';
 import formStyles from '../plastic/forms.module.css';
 
@@ -20,13 +20,14 @@ interface Props {
 const ContributeModal = ({ goal, cards, onContribute, onClose }: Props) => {
   const { t } = useTranslation();
   const [amount, setAmount] = useState('');
-  const [cardId, setCardId] = useState(cards[0]?.id ?? '');
+  const eligibleCards = cards.filter(card => card.currency === goal.currency);
+  const [cardId, setCardId] = useState(eligibleCards[0]?.id ?? '');
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
 
   const remaining = Math.max(0, goal.targetAmount - goal.savedAmount);
   const value = parseFloat(amount) || 0;
-  const canSave = value > 0 && !!cardId && !saving;
+  const canSave = value > 0 && eligibleCards.some(card => card.id === cardId) && !saving;
 
   const handleSave = async () => {
     if (!canSave) return;
@@ -44,6 +45,7 @@ const ContributeModal = ({ goal, cards, onContribute, onClose }: Props) => {
 
   return (
     <Modal
+      draft={{amount, cardId}}
       title={t('savings.modal_contribute', { name: goal.name })}
       onClose={onClose}
       footer={
@@ -72,7 +74,7 @@ const ContributeModal = ({ goal, cards, onContribute, onClose }: Props) => {
 
       <div>
         <label className={formStyles.fieldLabel}>{t('savings.amount_label', { currency: goal.currency })}</label>
-        <NumberInput className={formStyles.numInput} placeholder="0" value={amount} onChange={setAmount} autoFocus />
+        <NumberInput aria-label={t('savings.amount_label', { currency: goal.currency })} className={formStyles.numInput} placeholder="0" value={amount} onChange={setAmount} autoFocus />
         <div className={formStyles.amountChips}>
           {QUICK.filter(v => v <= remaining * 2).map(v => (
             <button
@@ -96,14 +98,14 @@ const ContributeModal = ({ goal, cards, onContribute, onClose }: Props) => {
         </div>
       </div>
 
-      {cards.length > 0 && (
-        <Select
+      {eligibleCards.length > 0 ? (
+        <AccountPicker
           label={t('savings.from_card')}
           value={cardId}
-          onChange={e => setCardId(e.target.value)}
-          options={cards.map(c => ({ value: c.id, label: `${c.name} (${formatAmount(c.balance, c.currency)})` }))}
+          onChange={setCardId}
+          cards={eligibleCards}
         />
-      )}
+      ) : <p className={formStyles.fieldHint}>{t('ui.no_currency_account', {currency: goal.currency})}</p>}
     </Modal>
   );
 };

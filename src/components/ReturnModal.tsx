@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { HiCheck, HiCreditCard } from 'react-icons/hi2';
+import { HiCheck } from 'react-icons/hi2';
 import Modal from './Modal';
+import AccountPicker from './accounts/AccountPicker';
 import { NumberInput } from './NumberInput';
 import { formatAmount, formatDate, toDateInput } from '../utils/format';
 import type { Transaction, Category, Card } from '../types';
@@ -109,6 +110,7 @@ const ReturnModal: React.FC<Props> = ({ transactions, categories, cards, presele
 
   return (
     <Modal
+      draft={{selectedTxId, amountStr, accountId, date, comment}}
       title={t('return.modal_title')}
       onClose={onClose}
       footer={
@@ -131,6 +133,7 @@ const ReturnModal: React.FC<Props> = ({ transactions, categories, cards, presele
           {t('return.amount_label', { currency: selectedAccount?.currency ?? selectedTx?.currency ?? 'UZS' })}
         </p>
         <NumberInput
+          aria-label={t('common.amount')}
           className={styles.numInput}
           placeholder="0"
           value={amountStr}
@@ -219,25 +222,7 @@ const ReturnModal: React.FC<Props> = ({ transactions, categories, cards, presele
         )}
       </div>
 
-      {/* Account picker */}
-      {cards.length > 0 && (
-        <div>
-          <p className={styles.fieldLabel}>{t('return.pick_account')}</p>
-          <div className={styles.cardRow}>
-            {compatibleCards.map(card => (
-              <button
-                key={card.id}
-                className={`${styles.cardChip} ${accountId === card.id ? styles.cardActive : ''}`}
-                onClick={() => setAccountId(card.id)}
-              >
-                <HiCreditCard size={14} />
-                <span>{card.name}</span>
-                <span className={styles.cardCur}>{card.currency}</span>
-              </button>
-            ))}
-          </div>
-        </div>
-      )}
+      <AccountPicker label={t('return.pick_account')} cards={compatibleCards} value={accountId} onChange={setAccountId}/>
 
       {/* Date */}
       <Input label={t('return.date_label')} type="date" value={date} onChange={e => setDate(e.target.value)} />

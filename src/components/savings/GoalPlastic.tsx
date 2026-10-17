@@ -30,6 +30,14 @@ const GoalPlastic = ({ goal, size = 'sm' }: Props) => {
             ? t('savings.status_month_left')
             : t('savings.status_months_left', { n: months });
 
+  if (size === 'sm') return <div className={styles.compact}>
+    <div className={styles.compactTop}><span className={styles.compactIcon} aria-hidden>{goal.icon}</span><strong>{goal.name}</strong><span className={styles.compactPercent}>{Math.floor(pct)}%</span></div>
+    <div className={styles.compactAmount}>{fmt(goal.savedAmount)} <small>{goal.currency}</small></div>
+    <p className={styles.compactTarget}>{t('savings.of_target', {amount: fmt(goal.targetAmount)})}</p>
+    <div className={styles.compactBar}><i style={{width: `${Math.min(100, Math.max(0, pct))}%`, background: done ? 'var(--income)' : 'var(--accent2)'}}/></div>
+    <div className={styles.compactFooter}><span style={{color: overdue ? 'var(--expense)' : undefined}}>{timeLabel}</span>{perDay > 0 && <span>{t('savings.per_day', {amount: fmt(Math.ceil(perDay))})}</span>}</div>
+  </div>;
+
   return (
     <div
       className={`${plastic.plastic} ${size === 'lg' ? `${plastic.lg} ${styles.goalLg}` : ''} ${styles.goal}`}

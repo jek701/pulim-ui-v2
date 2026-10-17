@@ -210,7 +210,7 @@
 .emptyTitle {
     font-size: 17px;
     font-weight: 700;
-    color: var(--text1);
+    color: var(--text);
 }
 
 .emptyHint {
@@ -235,30 +235,6 @@
     flex-direction: column;
     gap: 16px;
     padding: 0 16px;
-}
-
-.group {
-    animation: fadeInUp 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94) both;
-}
-
-.groups .group:nth-child(1) {
-    animation-delay: 0ms;
-}
-
-.groups .group:nth-child(2) {
-    animation-delay: 60ms;
-}
-
-.groups .group:nth-child(3) {
-    animation-delay: 120ms;
-}
-
-.groups .group:nth-child(4) {
-    animation-delay: 180ms;
-}
-
-.groups .group:nth-child(n+5) {
-    animation-delay: 240ms;
 }
 
 .dateHeader {
@@ -470,7 +446,7 @@
     flex-direction: column;
     overflow: hidden;
     box-shadow: 0 -8px 40px rgba(0, 0, 0, 0.3);
-    animation: slideUp 0.28s cubic-bezier(0.32, 0.72, 0, 1);
+    animation: slideUp 0.24s cubic-bezier(0.32, 0.72, 0, 1);
 }
 
 .filterSwipeLayer {
@@ -503,7 +479,7 @@
 }
 
 .filterPanelClosing {
-    animation: slideDown 0.24s cubic-bezier(0.4, 0, 1, 1) forwards;
+    animation: slideDown 0.24s var(--ease-out) forwards;
 }
 
 @keyframes slideUp {
@@ -622,7 +598,7 @@
     border-radius: 18px;
     border: 1px solid var(--border);
     background: var(--surface);
-    color: var(--text1);
+    color: var(--text);
     font-size: 14px;
     font-weight: 500;
     max-width: 100%;
@@ -680,7 +656,7 @@
     flex-shrink: 0;
     font-size: 15px;
     font-weight: 600;
-    color: var(--text1);
+    color: var(--text);
 }
 
 .navValue {
@@ -717,7 +693,7 @@
     border-radius: 12px;
     border: 1px solid var(--border);
     background: var(--surface);
-    color: var(--text1);
+    color: var(--text);
     font-size: 15px;
 }
 
@@ -795,7 +771,7 @@
 
 .pickName {
     font-size: 15px;
-    color: var(--text1);
+    color: var(--text);
 }
 
 .pickSub {
@@ -821,7 +797,7 @@
 }
 
 .expandBtn svg {
-    transition: transform 0.2s;
+    transition: transform 0.2s, scale var(--duration-press) var(--ease-out);
 }
 
 .expandOpen {
@@ -849,7 +825,7 @@
     padding: 0 18px;
     border-radius: 14px;
     background: var(--surface);
-    color: var(--text1);
+    color: var(--text);
     font-size: 15px;
     font-weight: 600;
 }
@@ -899,7 +875,7 @@
     border: 1px solid var(--border);
     padding: 0 10px;
     font-size: 14px;
-    color: var(--text1);
+    color: var(--text);
 }
 
 /* ─ Merged same-day refunds ─────────────────────────────────────────────────
@@ -918,7 +894,7 @@
 }
 
 .refundChevron {
-    transition: transform 0.18s ease;
+    transition: transform 0.18s ease, scale var(--duration-press) var(--ease-out);
 }
 
 .refundChevronOpen {
@@ -948,3 +924,24 @@
     font-weight: 500;
     color: var(--text2);
 }
+
+.monthNav > button:first-child, .monthNav > button:nth-child(3), .filterIconBtn { width: 44px; height: 44px; flex-shrink: 0; border-radius: 14px; }
+.viewSwitcher button { min-height: 40px; font-size: 13px; font-weight: 600; }
+.summaryItem { min-width: 0; padding: 0 8px; }
+.summaryLabel { font-size: 12px; text-transform: none; letter-spacing: 0; }
+.summaryIncome, .summaryExpense { font-variant-numeric: tabular-nums; overflow-wrap: anywhere; text-align: center; }
+.summaryBudget { overflow-wrap: anywhere; text-align: center; }
+@media (max-width: 360px) { .viewSwitcher button { font-size: 12px; gap: 4px; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .filterPanel { animation: none; }
+  .filterPanelClosing { animation: none; }
+}
+
+.moreBtn { display: grid; place-items: center; width: 44px; height: 44px; flex-shrink: 0; color: var(--text3); border-radius: 12px; }
+.moreBtn:active { background: var(--surface2); }
+.txName { line-height: 1.3; letter-spacing: -.015em; gap: 4px; overflow-wrap: anywhere; }
+.txAmount { font-size: 15px; letter-spacing: -.025em; }
+.txRow { padding-top: 15px; padding-bottom: 15px; }
+.editBtn, .delBtn, .returnBtn { width: 44px; height: 44px; }
+.summaryIncome, .summaryExpense { font-size: clamp(13px, 3.6vw, 16px); font-variant-numeric: tabular-nums; letter-spacing: -.025em; }

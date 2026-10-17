@@ -53,7 +53,7 @@
   box-shadow: 0 4px 15px rgba(0, 0, 0, 0.09);
 }
 
-.viewActive { background: var(--accent); color: #fff !important; }
+.viewActive { background: var(--surface3); color: var(--text) !important; }
 
 .monthNav { display: grid; grid-template-columns: 36px minmax(0, 1fr) 36px; align-items: center; gap: 8px; }
 .monthNav button { width: 36px; height: 36px; display: grid; place-items: center; border-radius: 11px; background: var(--surface2); color: var(--text2); }
@@ -116,6 +116,11 @@
 .freeBreakdown p { overflow: hidden; color: var(--text2); font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
 .freeBreakdown strong { font-size: 11px; }
 
-.page button:focus,
-.page button:focus-visible,
-.page :global(.recharts-wrapper *:focus) { outline: none !important; }
+.viewTabs button, .currencyTabs button, .chartToggle button { min-height: 40px; font-size: 13px; font-weight: 600; }
+.monthNav { grid-template-columns: 44px minmax(0, 1fr) 44px; }
+.monthNav button { width: 44px; height: 44px; border-radius: 14px; }
+.summary { flex-wrap: wrap; gap: 12px 0; padding: 16px 4px; }
+.summary p { font-size: 12px; font-weight: 500; text-transform: none; }
+.summary strong { font-size: 16px; font-variant-numeric: tabular-nums; white-space: normal; overflow: visible; overflow-wrap: anywhere; }
+.freeBreakdown strong { font-size: 13px; font-variant-numeric: tabular-nums; }
+.premiumCard p { font-size: 12px; }

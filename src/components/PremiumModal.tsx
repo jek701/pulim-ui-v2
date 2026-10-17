@@ -15,6 +15,7 @@ import type { UserProfile } from '../types';
 import styles from './PremiumModal.module.css';
 import { useModalClose } from '../hooks/useModalClose';
 import { useSwipeDismiss } from '../hooks/useSwipeDismiss';
+import { useDialogFocus } from '../hooks/useDialogFocus';
 
 export type PremiumFeatureKey =
   | 'ai_chat' | 'cards' | 'credit_cash' | 'categories' | 'budgets'
@@ -30,7 +31,8 @@ interface Props {
 const PremiumModal: React.FC<Props> = ({ feature = 'generic', onClose, onUpgrade }) => {
   const { t, i18n } = useTranslation();
   const { isClosing, requestClose } = useModalClose(onClose);
-  const { swipeRef, swipeAreaProps, swipeStyle } = useSwipeDismiss(requestClose);
+  const dialogRef = useDialogFocus(requestClose);
+  const { swipeRef, swipeAreaProps, swipeLayerRef } = useSwipeDismiss(requestClose);
   const { aiUsed, isPremium, canStartTrial } = useEntitlements();
   const { user, startPaymentMonitoring } = useApp();
   const queryClient = useQueryClient();
@@ -165,7 +167,6 @@ const PremiumModal: React.FC<Props> = ({ feature = 'generic', onClose, onUpgrade
     { key: 'categories',  icon: <HiTag size={20} />,           title: t('premium.f_cats_title'),   desc: t('premium.f_cats_desc') },
     { key: 'budgets',     icon: <HiCurrencyDollar size={20} />,title: t('premium.f_budgets_title'),desc: t('premium.f_budgets_desc') },
     { key: 'debts',       icon: <HiBanknotes size={20} />,     title: t('premium.f_debts_title'),  desc: t('premium.f_debts_desc') },
-    { key: 'deposits',    icon: <HiBanknotes size={20} />,     title: t('premium.f_deposits_title'),desc: t('premium.f_deposits_desc') },
     { key: 'savings',     icon: <HiFlag size={20} />,          title: t('premium.f_savings_title'),desc: t('premium.f_savings_desc') },
     { key: 'calendar',    icon: <HiCalendar size={20} />,      title: t('premium.f_calendar_title'),desc: t('premium.f_calendar_desc') },
     { key: 'charts',      icon: <HiChartPie size={20} />,      title: t('premium.f_charts_title'), desc: t('premium.f_charts_desc') },
@@ -173,15 +174,15 @@ const PremiumModal: React.FC<Props> = ({ feature = 'generic', onClose, onUpgrade
   ];
 
   return createPortal(
-    <div className={`${styles.overlay} ${isClosing ? styles.overlayClosing : ''}`} onClick={requestClose}>
-      <div className={styles.swipeLayer} style={swipeStyle}>
+    <div ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="premium-dialog-title" tabIndex={-1} className={`${styles.overlay} ${isClosing ? styles.overlayClosing : ''}`} onClick={requestClose}>
+      <div className={styles.swipeLayer} ref={swipeLayerRef}>
         <div
           ref={swipeRef}
           className={`${styles.sheet} ${isClosing ? styles.sheetClosing : ''}`}
           onClick={(e) => e.stopPropagation()}
           {...swipeAreaProps}
         >
-          <button className={styles.close} onClick={requestClose} aria-label="Close">
+          <button className={styles.close} onClick={requestClose} aria-label={t('common.close')}>
             <HiXMark size={18} />
           </button>
 
@@ -189,7 +190,7 @@ const PremiumModal: React.FC<Props> = ({ feature = 'generic', onClose, onUpgrade
             <div className={styles.starBadge}>
               <HiStar size={44} />
             </div>
-            <h2 className={styles.heroTitle}>{head.title}</h2>
+            <h2 id="premium-dialog-title" className={styles.heroTitle}>{head.title}</h2>
             <p className={styles.heroSubtitle}>{head.subtitle}</p>
             {!isPremium && feature === 'ai_chat' && (
               <div className={styles.trialBanner}>
@@ -260,6 +261,7 @@ const PremiumModal: React.FC<Props> = ({ feature = 'generic', onClose, onUpgrade
           ))}
         </div>
 
+        <p className={styles.footnote}>{t('premium.footnote')}</p>
         <div className={styles.cta}>
           <button
             className={styles.ctaBtn}
@@ -273,7 +275,6 @@ const PremiumModal: React.FC<Props> = ({ feature = 'generic', onClose, onUpgrade
           </button>
         </div>
 
-          <p className={styles.footnote}>{t('premium.footnote')}</p>
         </div>
       </div>
     </div>,

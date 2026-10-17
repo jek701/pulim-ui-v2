@@ -34,18 +34,18 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 38px;
-  height: 38px;
+  width: 44px;
+  height: 44px;
   background: var(--surface);
   border-radius: 50%;
   color: var(--text2);
-  transition: color 0.15s, background 0.15s, transform 0.12s;
+  transition: color 0.15s, background 0.15s, transform 0.12s, scale var(--duration-press) var(--ease-out);
 }
 
 .iconBtn:active {
   color: var(--accent2);
   background: var(--surface2);
-  transform: scale(0.92);
+  scale: 0.98;
 }
 
 .iconBtn[aria-pressed='true'] { color: var(--accent2); }
@@ -69,15 +69,15 @@
   left: 4px;
   width: calc((100% - 8px) / 3);
   border-radius: 10px;
-  background: linear-gradient(135deg, var(--accent), var(--accent2));
-  box-shadow: 0 6px 16px -8px var(--accent);
-  transition: transform 0.32s cubic-bezier(0.3, 1.25, 0.5, 1);
+  background: var(--surface3);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+  transition: transform 180ms var(--ease-out), scale var(--duration-press) var(--ease-out);
 }
 
 .segmentBtn {
   position: relative;
   z-index: 1;
-  height: 36px;
+  height: 40px;
   border-radius: 10px;
   font-size: 13px;
   font-weight: 600;
@@ -85,7 +85,7 @@
   transition: color 0.2s;
 }
 
-.segmentBtnActive { color: #fff; }
+.segmentBtnActive { color: var(--text); }
 
 .fab {
   position: fixed;
@@ -103,10 +103,10 @@
   box-shadow: 0 10px 24px -8px rgba(124, 58, 237, 0.65);
   z-index: 50;
   white-space: nowrap;
-  transition: transform 0.12s;
+  transition: transform 0.12s, scale var(--duration-press) var(--ease-out);
 }
 
-.fab:active { transform: scale(0.95); }
+.fab:active { scale: 0.98; }
 
 @media (prefers-reduced-motion: reduce) {
   .segmentThumb { transition: none; }

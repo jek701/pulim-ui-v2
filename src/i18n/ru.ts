@@ -1,4 +1,26 @@
 const ru = {
+  ui: {
+    show_excluded: "Счета вне общего баланса · {{count}}",
+    hide_excluded: "Скрыть счета вне общего баланса",
+    paid_percent: "Погашено {{percent}}%",
+
+    details: "Подробнее",
+    additional: "Иконка, заметка и статус",
+    included_accounts: "В общем балансе: {{count}} из {{total}} счетов",
+    no_currency_account: "Для продолжения нужен счёт в {{currency}}.",
+    payment_record_hint: "Создаст расход и перенесёт дату следующей оплаты.",
+    calendar_entry: "Календарь и плановые расходы",
+
+    budget_setup_title: "План для ваших денег",
+    budget_setup_hint: "Задайте лимиты на месяц и следите за тем, сколько осталось.",
+    budget_setup_action: "Настроить бюджет",
+    all_categories: "Все категории",
+    fewer_categories: "Свернуть",
+    transaction_details: "Дата и комментарий",
+    empty_history_hint: "Добавьте первую операцию, чтобы видеть, куда уходят деньги.",
+    premium_goal_action: "Создать цель · Premium",
+  },
+
   // ── Bottom Nav ──────────────────────────────────────────────────────────────
   nav: {
     home: 'Главная',
@@ -324,7 +346,7 @@ const ru = {
     exchange_rates_source: 'Источник: ЦБ Узбекистана (cbu.uz)',
     exchange_rates_error: 'Не удалось загрузить курсы',
     ask_ai_title: 'Спросить ИИ о финансах',
-    ask_ai_subtitle: 'Аналитика за последние 90 дней',
+    ask_ai_subtitle: "Анализируйте финансы вместе с AI",
   },
 
   ask_ai: {
@@ -1018,11 +1040,11 @@ const ru = {
     sub_premium_trial: 'Пробный Premium',
     sub_trial_days_left: 'Осталось {{n}} дней пробного периода',
     sub_premium_active: 'Premium активен',
-    sub_renews_on: 'Продлевается {{date}}',
+    sub_renews_on: "Действует до {{date}}",
     sub_trial_ends_on: 'Пробный период до {{date}}',
     sub_upgrade_btn: 'Подключить Premium',
     sub_start_trial_btn: '7 дней бесплатно',
-    sub_manage_btn: 'Управлять подпиской',
+    sub_manage_btn: "Продлить Premium",
     sub_ai_usage: 'AI-сообщения за текущий 30-дневный период',
     sub_cards_usage: 'Счета',
     sub_what_you_get: 'Что входит',

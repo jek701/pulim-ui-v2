@@ -9,7 +9,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  padding: 20px 20px 12px;
+  padding: 16px 20px 12px;
 }
 
 .greeting {
@@ -19,9 +19,10 @@
 }
 
 .name {
-  font-size: 22px;
+  font-size: var(--title-size);
   font-weight: 700;
-  text-transform: capitalize;
+  letter-spacing: -0.04em;
+  overflow-wrap: anywhere;
 }
 
 .monthPill {
@@ -37,19 +38,18 @@
 .balanceCard {
   width: calc(100% - 32px);
   display: block;
-  margin: 0 16px 20px;
-  background: linear-gradient(135deg, #5B21B6, #7C3AED, #9333EA);
-  border-radius: var(--r-lg);
-  padding: 22px 20px 20px;
-  animation: fadeInScale 0.35s cubic-bezier(0.25, 0.46, 0.45, 0.94) both;
-  animation-delay: 0.05s;
+  margin: 0 16px var(--card-gap);
+  background: linear-gradient(125deg, #5B21B6, #7C3AED);
+  border-radius: var(--r-card);
+  padding: 16px 18px;
+
   text-align: left;
-  box-shadow: 0 14px 34px rgba(91, 33, 182, 0.24);
-  transition: transform 0.16s ease, box-shadow 0.16s ease;
+  box-shadow: 0 8px 24px rgba(91, 33, 182, 0.16);
+  transition: transform 0.16s ease, box-shadow 0.16s ease, scale var(--duration-press) var(--ease-out);
 }
 
 .balanceCard:active {
-  transform: scale(0.985);
+  scale: 0.98;
   box-shadow: 0 8px 22px rgba(91, 33, 182, 0.22);
 }
 
@@ -95,7 +95,7 @@
   flex-direction: column;
   gap: 6px;
   margin-top: 6px;
-  margin-bottom: 12px;
+  margin-bottom: 8px;
 }
 
 .balanceEmpty {
@@ -238,7 +238,7 @@
   display: flex;
   flex-direction: column;
   background: var(--surface);
-  border-radius: var(--r);
+  border-radius: var(--r-card);
   overflow: hidden;
 }
 
@@ -354,31 +354,24 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 4px 24px rgba(124, 58, 237, 0.5);
+  box-shadow: 0 3px 12px rgba(124, 58, 237, 0.22);
   z-index: 50;
-  transition: transform 0.15s, box-shadow 0.15s;
-  animation: popIn 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) both;
-  animation-delay: 0.15s;
+  transition: transform 0.15s, box-shadow 0.15s, scale var(--duration-press) var(--ease-out);
+
 }
 
 .fab:active {
-  transform: scale(0.88);
+  scale: 0.98;
   box-shadow: 0 2px 12px rgba(124, 58, 237, 0.35);
 }
 
-.dateGroup .txRow {
-  animation: fadeInUp 0.25s ease both;
-}
-.dateGroup:nth-child(1) .txRow { animation-delay: 0ms; }
-.dateGroup:nth-child(2) .txRow { animation-delay: 60ms; }
-.dateGroup:nth-child(3) .txRow { animation-delay: 120ms; }
-.dateGroup:nth-child(n+4) .txRow { animation-delay: 180ms; }
+
 
 /* Budget Overview */
 .budgetCard {
-  margin: 0 16px 16px;
+  margin: 0 16px var(--card-gap);
   background: var(--surface);
-  border-radius: var(--r);
+  border-radius: var(--r-card);
   padding: 14px;
 }
 
@@ -410,7 +403,7 @@
   margin-bottom: 6px;
 }
 
-.budgetShowMore:hover { opacity: 0.8; }
+
 
 .budgetSummaryItem {
   background: var(--surface2);
@@ -527,9 +520,9 @@
 
 /* Budget Forecast */
 .forecastCard {
-  margin: 0 16px 16px;
+  margin: 0 16px var(--card-gap);
   background: var(--surface);
-  border-radius: var(--r);
+  border-radius: var(--r-card);
   padding: 14px;
 }
 
@@ -628,10 +621,10 @@
 
 /* AI Insights */
 .insightCard {
-  margin: 0 16px 16px;
+  margin: 0 16px var(--card-gap);
   background: linear-gradient(135deg, #1a1033 0%, #0f0a1e 100%);
   border: 1px solid #7C3AED44;
-  border-radius: var(--r);
+  border-radius: var(--r-card);
   padding: 14px;
 }
 
@@ -683,3 +676,28 @@
   color: var(--text3);
   line-height: 1.5;
 }
+
+.balance { font-size: clamp(26px, 7.7vw, 34px); font-weight: 700; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.balanceAmounts .balance + .balance { font-size: 20px; color: rgba(255,255,255,.85); }
+.balanceLabel, .balanceHint { color: rgba(255,255,255,.82); }
+.balanceFooter { flex-wrap: nowrap; }
+.balanceFooter .balanceHint { flex-basis: auto; }
+.balanceDetailsLink { font-size: 12px; }
+.budgetRowTop { flex-wrap: wrap; }
+.budgetCatName { min-width: 0; overflow-wrap: anywhere; }
+.budgetAmt { order: 4; flex-basis: 100%; padding-left: 22px; font-size: 13px; }
+.budgetSummaryAmount { font-weight: 700; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.budgetSetup { display: flex; align-items: center; gap: 12px; margin: 0 16px var(--card-gap); padding: 18px 16px; border: 1px solid var(--border); border-radius: var(--r-card); background: var(--surface); }
+.budgetSetup > svg { flex-shrink: 0; color: var(--accent2); }
+.budgetSetup > div { flex: 1; min-width: 0; }
+.budgetSetup h2 { font-size: 15px; font-weight: 600; }
+.budgetSetup p { margin-top: 4px; font-size: 13px; line-height: 1.5; color: var(--text2); }
+.budgetSetup button { margin-top: 10px; min-height: 36px; color: var(--accent2); font-size: 13px; font-weight: 600; }
+.txRight { flex: 0 1 auto; max-width: 58%; min-width: 0; }
+.txAmount { overflow-wrap: anywhere; white-space: normal; font-variant-numeric: tabular-nums; }
+.txAmount span { display: block; }
+.familyBadge { font-size: 10px; }
+.familyMeta { font-size: 12px; }
+@media (hover: hover) and (pointer: fine) { .budgetShowMore:hover { opacity: .8; } }
+
+.txAmountOriginal { white-space: normal; overflow-wrap: anywhere; }

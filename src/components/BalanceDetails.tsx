@@ -7,6 +7,7 @@ import type { Card, Currency } from '../types';
 import { formatAmount } from '../utils/format';
 import { useModalClose } from '../hooks/useModalClose';
 import { useSwipeDismiss } from '../hooks/useSwipeDismiss';
+import { useDialogFocus } from '../hooks/useDialogFocus';
 import styles from './BalanceDetails.module.css';
 
 interface Props {
@@ -57,7 +58,8 @@ const BalanceDetails = ({ cards, onClose }: Props) => {
   const { t } = useTranslation();
   const reduceMotion = useReducedMotion();
   const { isClosing, requestClose } = useModalClose(onClose);
-  const { swipeRef, swipeAreaProps, swipeStyle } = useSwipeDismiss(requestClose);
+  const dialogRef = useDialogFocus(requestClose);
+  const { swipeRef, swipeAreaProps, swipeLayerRef } = useSwipeDismiss(requestClose);
 
   const currencies = useMemo(() => {
     const values = Array.from(new Set(cards.map(card => card.currency)));
@@ -76,13 +78,8 @@ const BalanceDetails = ({ cards, onClose }: Props) => {
   useEffect(() => {
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') requestClose();
-    };
-    window.addEventListener('keydown', handleKeyDown);
     return () => {
       document.body.style.overflow = previousOverflow;
-      window.removeEventListener('keydown', handleKeyDown);
     };
   }, [requestClose]);
 
@@ -133,6 +130,8 @@ const BalanceDetails = ({ cards, onClose }: Props) => {
 
   return createPortal(
     <motion.div
+      ref={dialogRef}
+      tabIndex={-1}
       className={styles.overlay}
       initial={reduceMotion ? false : { opacity: 0 }}
       animate={{ opacity: isClosing ? 0 : 1 }}
@@ -142,12 +141,12 @@ const BalanceDetails = ({ cards, onClose }: Props) => {
       aria-modal="true"
       aria-labelledby="balance-details-title"
     >
-      <div className={styles.swipeLayer} style={swipeStyle}>
+      <div className={styles.swipeLayer} ref={swipeLayerRef}>
         <motion.section
           className={styles.sheet}
-          initial={reduceMotion ? false : { y: '8%', opacity: 0.7 }}
-          animate={{ y: isClosing ? '8%' : 0, opacity: isClosing ? 0.7 : 1 }}
-          transition={{ duration: reduceMotion ? 0 : isClosing ? 0.22 : 0.42, ease: [0.22, 1, 0.36, 1] }}
+          initial={reduceMotion ? false : { transform: 'translateY(8%)', opacity: 0.7 }}
+          animate={{ transform: reduceMotion ? 'none' : `translateY(${isClosing ? '8%' : '0%'})`, opacity: isClosing ? 0.7 : 1 }}
+          transition={{ duration: reduceMotion ? 0 : isClosing ? 0.22 : 0.24, ease: [0.22, 1, 0.36, 1] }}
           onClick={event => event.stopPropagation()}
           ref={swipeRef}
           {...swipeAreaProps}
@@ -200,7 +199,7 @@ const BalanceDetails = ({ cards, onClose }: Props) => {
                   <svg className={styles.chart} viewBox="0 0 300 300" aria-label={t('home.balance_details_chart_label')}>
                     <circle className={styles.chartTrack} cx="150" cy="150" r="121" />
                     <g transform="rotate(-90 150 150)">
-                      {displayedSegments.map((segment, index) => (
+                      {displayedSegments.map(segment => (
                         <motion.circle
                           key={`${activeCurrency}-${activeBalanceView}-${segment.card.id}`}
                           className={`${styles.chartSegment} ${
@@ -221,8 +220,8 @@ const BalanceDetails = ({ cards, onClose }: Props) => {
                           }}
                           transition={{
                             strokeDasharray: {
-                              duration: reduceMotion ? 0 : 0.72,
-                              delay: reduceMotion ? 0 : 0.14 + index * 0.11,
+                              duration: reduceMotion ? 0 : 0.24,
+                              delay: 0,
                               ease: [0.22, 1, 0.36, 1],
                             },
                             opacity: { duration: reduceMotion ? 0 : 0.18, delay: 0 },
@@ -323,7 +322,7 @@ const BalanceDetails = ({ cards, onClose }: Props) => {
                 </div>
 
                 <div className={styles.accountList}>
-                  {visibleCards.map((card, index) => {
+                  {visibleCards.map(card => {
                     const segment = segments.find(item => item.card.id === card.id);
                     const availableAmount = getAvailableAmount(card);
                     const isCredit = card.cardType === 'credit';
@@ -337,11 +336,11 @@ const BalanceDetails = ({ cards, onClose }: Props) => {
                       <motion.article
                         className={styles.accountCard}
                         key={`${activeCurrency}-${card.id}`}
-                        initial={reduceMotion ? false : { y: -30, opacity: 0 }}
-                        animate={{ y: 0, opacity: 1 }}
+                        initial={reduceMotion ? false : { opacity: 0 }}
+                        animate={{ opacity: 1 }}
                         transition={{
-                          duration: reduceMotion ? 0 : 0.48,
-                          delay: reduceMotion ? 0 : 0.58 + index * 0.09,
+                          duration: reduceMotion ? 0 : 0.18,
+                          delay: 0,
                           ease: [0.22, 1, 0.36, 1],
                         }}
                       >

@@ -6,7 +6,8 @@ import type { UpdateReturnInput } from '../hooks/useTransactions';
 import { formatAmount, toDateInput } from '../utils/format';
 import { useCategoryName } from '../utils/categoryName';
 import Modal from './Modal';
-import { Input, Select } from './FormField';
+import AccountPicker from './accounts/AccountPicker';
+import { Input } from './FormField';
 import { NumberInput } from './NumberInput';
 import styles from './SpecialTransactionModal.module.css';
 
@@ -75,6 +76,7 @@ const EditReturnModal = ({ transaction, original, categories, cards, onSave, onC
 
   return (
     <Modal
+      draft={{amount, accountId, date, comment}}
       title={t('return.edit_title')}
       onClose={onClose}
       footer={(
@@ -99,19 +101,11 @@ const EditReturnModal = ({ transaction, original, categories, cards, onSave, onC
 
         <div>
           <label className={styles.fieldLabel}>{t('return.amount_label', { currency: transaction.currency })}</label>
-          <NumberInput className={styles.numInput} value={amount} onChange={setAmount} placeholder="0" autoFocus />
+          <NumberInput aria-label={t('return.amount_label', { currency: transaction.currency })} className={styles.numInput} value={amount} onChange={setAmount} placeholder="0" autoFocus />
           <p className={styles.hint}>{t('return.edit_max', { amount: formatAmount(maxReturn, transaction.currency) })}</p>
         </div>
 
-        <Select
-          label={t('return.pick_account')}
-          value={accountId}
-          onChange={event => setAccountId(event.target.value)}
-          options={compatibleCards.map(card => ({
-            value: card.id,
-            label: `${card.name} · ${formatAmount(card.balance, card.currency)}`,
-          }))}
-        />
+        <AccountPicker label={t('return.pick_account')} value={accountId} onChange={setAccountId} cards={compatibleCards} />
         <Input label={t('return.date_label')} type="date" value={date} onChange={event => setDate(event.target.value)} />
         <Input
           label={t('return.comment_label')}

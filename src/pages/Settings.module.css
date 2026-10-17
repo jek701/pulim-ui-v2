@@ -20,8 +20,8 @@
 }
 
 .pageHeader h1 {
-  font-size: 25px;
-  font-weight: 800;
+  font-size: var(--title-size);
+  font-weight: 700;
   letter-spacing: -0.5px;
 }
 
@@ -359,7 +359,7 @@
   border-radius: 50%;
   background: #fff;
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.28);
-  transition: transform 0.2s ease;
+  transition: transform 0.2s ease, scale var(--duration-press) var(--ease-out);
 }
 
 .preferenceSwitchOn .preferenceThumb {
@@ -621,7 +621,7 @@
   font-size: 14px;
   font-weight: 600;
   color: var(--text3);
-  transition: all 0.15s;
+  transition: color 150ms ease, background-color 150ms ease, border-color 150ms ease, transform 120ms var(--ease-out), scale var(--duration-press) var(--ease-out);
 }
 
 .catTypeActive {
@@ -1400,3 +1400,10 @@
   color: var(--expense);
   font-size: 12px;
 }
+
+.inlineAction { width: fit-content; display: inline-flex; align-items: center; min-height: 32px; color: var(--accent2); font-size: 13px; font-weight: 600; text-decoration: none; }
+@media (hover: hover) and (pointer: fine) { .inlineAction:hover { text-decoration: underline; } }
+
+.catName { text-align: left; color: var(--text); min-height: 44px; }
+.catExpandBtn { min-width: 44px; min-height: 44px; color: var(--text3); }
+.catEditBtn { min-width: 44px; min-height: 44px; }

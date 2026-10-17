@@ -134,6 +134,9 @@ const AddTransactionModal: React.FC<Props> = ({
     const [showReorder, setShowReorder] = useState(false);
     const [showCardPicker, setShowCardPicker] = useState(false);
     const [cardSearch, setCardSearch] = useState('');
+    const [showAllCategories, setShowAllCategories] = useState(false);
+    const [showDetails, setShowDetails] = useState(Boolean(initialData?.comment)
+        || Boolean(initialData && toDateInput(initialData.date) !== toDateInput(Date.now())));
     const [showAddCategory, setShowAddCategory] = useState(false);
     const [categoryForm, setCategoryForm] = useState<NewCategory>({
         name: '',
@@ -165,15 +168,15 @@ const AddTransactionModal: React.FC<Props> = ({
      * Closing with edits in progress used to discard them without a word. Ask first —
      * the transaction data itself was never at risk, but the typing was.
      */
-    const handleClose = async () => {
-        if (showAddCategory || showAddSubcategory || premiumGate.isOpen) return;
-        if (!isDirty || saving) { onClose(); return; }
+    const canClose = async () => {
+        if (showAddCategory || showAddSubcategory || premiumGate.isOpen) return false;
+        if (!isDirty || saving) return true;
         const ok = await confirm({
             title: t('add_transaction.discard_title'),
             detail: t('add_transaction.discard_detail'),
             confirmLabel: t('add_transaction.discard_confirm'),
         });
-        if (ok) onClose();
+        return ok;
     };
 
     const sortedCards = useMemo(() => applyOrder(cards, cardOrder), [cards, cardOrder]);
@@ -220,6 +223,11 @@ const AddTransactionModal: React.FC<Props> = ({
         transactions,
         type,
     ), [categories, transactions, type]);
+    const visibleCats = showAllCategories ? filteredCats : (() => {
+        const first = filteredCats.slice(0, 6);
+        const selected = filteredCats.find(cat => cat.id === categoryId);
+        return selected && !first.includes(selected) ? [...first.slice(0, 5), selected] : first;
+    })();
     const amountSuggestions = useMemo(() => suggestTransactionAmounts(
         transactions,
         type,
@@ -392,7 +400,8 @@ const AddTransactionModal: React.FC<Props> = ({
         <>
             <Modal
             title={editing ? t('add_transaction.title_edit') : t('add_transaction.title_new')}
-            onClose={handleClose}
+            onClose={onClose}
+            beforeClose={canClose}
             footer={
                 <>
                     {error && <p className={styles.errorMsg}>{error}</p>}
@@ -414,6 +423,7 @@ const AddTransactionModal: React.FC<Props> = ({
             <div className={styles.typeRow}>
                 <button
                     className={`${styles.typeBtn} ${type === 'expense' ? styles.expenseActive : ''}`}
+                    aria-pressed={type === 'expense'}
                     onClick={() => {
                         setType('expense');
                         setCategoryId('');
@@ -424,6 +434,7 @@ const AddTransactionModal: React.FC<Props> = ({
                 </button>
                 <button
                     className={`${styles.typeBtn} ${type === 'income' ? styles.incomeActive : ''}`}
+                    aria-pressed={type === 'income'}
                     onClick={() => {
                         setType('income');
                         setCategoryId('');
@@ -435,11 +446,49 @@ const AddTransactionModal: React.FC<Props> = ({
                 {!editing && onReturn && (
                     <button
                         className={`${styles.typeBtn} ${styles.returnBtn}`}
-                        onClick={onReturn}
+                        onClick={async () => { if (await canClose()) onReturn?.(); }}
                     >
                         {t('add_transaction.type_return')}
                     </button>
                 )}
+            </div>
+
+            {/* Amount + currency */}
+            <div className={styles.amountRow}>
+                <NumberInput
+                    className={styles.amountInput}
+                    aria-label={t('common.amount')}
+                    placeholder="0"
+                    value={amount}
+                    onChange={setAmount}
+                />
+                <select
+                    className={styles.currencyPick}
+                    aria-label={t('common.currency')}
+                    value={currency}
+                    onChange={e => setCurrency(e.target.value as Currency)}
+                >
+                    {CURRENCIES.map(c => <option key={c.code} value={c.code}>{c.code}</option>)}
+                </select>
+            </div>
+            <div className={styles.amountSuggestions} aria-label={t('add_transaction.amount_suggestions')}>
+                {amountSuggestions.map(suggestion => {
+                    const label = new Intl.NumberFormat(i18n.language, {
+                        notation: 'compact',
+                        maximumFractionDigits: 1,
+                    }).format(suggestion);
+                    return (
+                        <button
+                            type="button"
+                            key={suggestion}
+                            className={`${styles.amountSuggestion} ${Number(amount) === suggestion ? styles.amountSuggestionActive : ''}`}
+                            onClick={() => setAmount(String(suggestion))}
+                            aria-label={formatAmount(suggestion, currency)}
+                        >
+                            {label}
+                        </button>
+                    );
+                })}
             </div>
 
             {/* Card picker */}
@@ -504,10 +553,11 @@ const AddTransactionModal: React.FC<Props> = ({
 
                             {showCardPicker && (
                                 <div className={styles.accountPicker}>
-                                    <label className={styles.accountSearch}>
+                                    <div className={styles.accountSearch}>
                                         <HiMagnifyingGlass size={18}/>
                                         <input
                                             type="search"
+                                            aria-label={t('add_transaction.account_search')}
                                             value={cardSearch}
                                             onChange={event => setCardSearch(event.target.value)}
                                             placeholder={t('add_transaction.account_search')}
@@ -517,7 +567,7 @@ const AddTransactionModal: React.FC<Props> = ({
                                                 <HiXMark size={17}/>
                                             </button>
                                         )}
-                                    </label>
+                                    </div>
 
                                     <div className={styles.accountResults}>
                                         {renderCardGroup(t('add_transaction.account_recent'), cardGroups.recent)}
@@ -548,49 +598,20 @@ const AddTransactionModal: React.FC<Props> = ({
                 </div>
             )}
 
-            {/* Amount + currency */}
-            <div className={styles.amountRow}>
-                <NumberInput
-                    className={styles.amountInput}
-                    placeholder="0"
-                    value={amount}
-                    onChange={setAmount}
-                />
-                <select
-                    className={styles.currencyPick}
-                    value={currency}
-                    onChange={e => setCurrency(e.target.value as Currency)}
-                >
-                    {CURRENCIES.map(c => <option key={c.code} value={c.code}>{c.code}</option>)}
-                </select>
-            </div>
-            <div className={styles.amountSuggestions} aria-label={t('add_transaction.amount_suggestions')}>
-                {amountSuggestions.map(suggestion => {
-                    const label = new Intl.NumberFormat(i18n.language, {
-                        notation: 'compact',
-                        maximumFractionDigits: 1,
-                    }).format(suggestion);
-                    return (
-                        <button
-                            type="button"
-                            key={suggestion}
-                            className={`${styles.amountSuggestion} ${Number(amount) === suggestion ? styles.amountSuggestionActive : ''}`}
-                            onClick={() => setAmount(String(suggestion))}
-                            aria-label={formatAmount(suggestion, currency)}
-                        >
-                            {label}
-                        </button>
-                    );
-                })}
-            </div>
-
             {/* Categories */}
             <div>
-                <p className={styles.fieldLabel}>{t('add_transaction.category_label')}</p>
+                <div className={styles.categoryHeader}>
+                    <p className={styles.fieldLabel}>{t('add_transaction.category_label')}</p>
+                    {filteredCats.length > 6 && <button type="button" aria-expanded={showAllCategories}
+                        onClick={() => setShowAllCategories(value => !value)}>
+                        {t(showAllCategories ? 'ui.fewer_categories' : 'ui.all_categories')}
+                    </button>}
+                </div>
                 <div className={styles.catGrid}>
-                    {filteredCats.map(cat => (
+                    {visibleCats.map(cat => (
                         <button
                             key={cat.id}
+                            aria-pressed={categoryId === cat.id}
                             className={`${styles.catItem} ${categoryId === cat.id ? styles.catActive : ''}`}
                             style={categoryId === cat.id ? {borderColor: cat.color} : {}}
                             onClick={() => {
@@ -604,7 +625,7 @@ const AddTransactionModal: React.FC<Props> = ({
                             <span className={styles.catName}>{categoryName(cat)}</span>
                         </button>
                     ))}
-                    {onAddCategory && (
+                    {onAddCategory && (showAllCategories || filteredCats.length <= 6) && (
                         <button
                             type="button"
                             className={`${styles.catItem} ${styles.addCategoryItem}`}
@@ -659,16 +680,24 @@ const AddTransactionModal: React.FC<Props> = ({
                 </div>
             )}
 
-            <Input label={t('common.date')} type="date" value={date} onChange={e => setDate(e.target.value)}/>
-            <Textarea label={t('add_transaction.comment_placeholder')}
-                      placeholder={t('add_transaction.comment_placeholder')} value={comment}
-                      onChange={e => setComment(e.target.value)} rows={2}/>
+            <button type="button" className={styles.detailsToggle} aria-expanded={showDetails}
+                onClick={() => setShowDetails(value => !value)}>
+                <span>{t('ui.transaction_details')}</span>
+                <HiChevronDown size={18} style={{ transform: showDetails ? 'rotate(180deg)' : undefined }} />
+            </button>
+            {showDetails && <div className={styles.detailsFields}>
+                <Input label={t('common.date')} type="date" value={date} onChange={e => setDate(e.target.value)}/>
+                <Textarea label={t('add_transaction.comment_placeholder')}
+                    placeholder={t('add_transaction.comment_placeholder')} value={comment}
+                    onChange={e => setComment(e.target.value)} rows={2}/>
+            </div>}
                 {confirmNode}
             </Modal>
 
             {showAddCategory && (
                 <Modal
                     title={t('settings.modal_new_category')}
+                    draft={categoryForm}
                     onClose={() => !categorySaving && setShowAddCategory(false)}
                     footer={
                         <>
@@ -728,6 +757,7 @@ const AddTransactionModal: React.FC<Props> = ({
             {showAddSubcategory && (
                 <Modal
                     title={t('settings.modal_new_subcategory')}
+                    draft={subcategoryName}
                     onClose={() => !subcategorySaving && setShowAddSubcategory(false)}
                     footer={<>
                         {subcategoryError && <p className={styles.errorMsg}>{subcategoryError}</p>}

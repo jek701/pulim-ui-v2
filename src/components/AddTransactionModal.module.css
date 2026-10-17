@@ -13,7 +13,7 @@
   font-size: 15px;
   font-weight: 600;
   color: var(--text2);
-  transition: all 0.2s;
+  transition: color 180ms ease, background-color 180ms ease, border-color 180ms ease, transform 120ms var(--ease-out), scale var(--duration-press) var(--ease-out);
 }
 
 .expenseActive {
@@ -231,7 +231,7 @@
   border: 1.5px solid transparent;
   white-space: nowrap;
   flex-shrink: 0;
-  transition: all 0.15s;
+  transition: color 150ms ease, background-color 150ms ease, border-color 150ms ease, transform 120ms var(--ease-out), scale var(--duration-press) var(--ease-out);
 }
 
 .cardActive {
@@ -343,7 +343,7 @@
 .accountChevron {
   color: var(--text3);
   flex-shrink: 0;
-  transition: transform 0.15s;
+  transition: transform 0.15s, scale var(--duration-press) var(--ease-out);
 }
 
 .accountChevronOpen {
@@ -616,7 +616,7 @@
   background: var(--surface2);
   color: var(--text2);
   border: 1.5px solid transparent;
-  transition: all 0.15s;
+  transition: color 150ms ease, background-color 150ms ease, border-color 150ms ease, transform 120ms var(--ease-out), scale var(--duration-press) var(--ease-out);
 }
 
 .subActive {
@@ -692,3 +692,23 @@
   color: var(--expense);
   text-align: center;
 }
+
+.amountRow { padding: 0 16px; border-radius: 18px; background: var(--surface); border-color: var(--border); }
+.amountRow:focus-within { border-color: var(--accent2); }
+.amountInput { height: 76px; font-size: clamp(24px, 8vw, 36px); font-variant-numeric: tabular-nums; }
+.amountSuggestions { gap: 6px; }
+.amountSuggestion { height: 36px; font-size: 13px; background: transparent; }
+.categoryHeader { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
+.categoryHeader .fieldLabel { margin: 0; }
+.categoryHeader button { min-height: 32px; font-size: 13px; font-weight: 600; color: var(--accent2); }
+.catGrid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.catItem { min-width: 0; min-height: 76px; padding: 10px 6px; border-radius: 14px; }
+.catName { font-size: 12px; line-height: 1.35; overflow-wrap: anywhere; }
+.catActive { background: color-mix(in srgb, var(--accent) 8%, var(--surface2)); }
+.accountSelect { min-height: 52px; }
+.detailsToggle { min-height: 44px; display: flex; align-items: center; justify-content: space-between; color: var(--text2); font-size: 14px; border-top: 1px solid var(--border); }
+.detailsFields { display: flex; flex-direction: column; gap: 16px; }
+.typeBtn { transition: background-color 180ms ease, color 180ms ease; }
+.expenseActive, .incomeActive { background: var(--surface); color: var(--text); box-shadow: 0 1px 4px rgba(0,0,0,.1); }
+.expenseActive { color: var(--expense); }
+.incomeActive { color: var(--income); }

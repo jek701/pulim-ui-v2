@@ -111,7 +111,7 @@ const Debts = ({ addTrigger, onEmptyChange }: { addTrigger?: number; onEmptyChan
       ) : (
         <PlasticList>
           {DIRECTIONS.map(direction => {
-            const items = debts.filter(d => d.direction === direction && !d.isPaid);
+            const items = debts.filter(d => d.direction === direction && !d.isPaid).sort((a, b) => (a.dueDate ?? Infinity) - (b.dueDate ?? Infinity));
             if (items.length === 0) return null;
             const open = peopleOpen[direction];
             const people = groupByPerson(items, i18n.language);

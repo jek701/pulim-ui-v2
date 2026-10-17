@@ -17,12 +17,12 @@
   background: var(--surface2);
   text-align: left;
   color: var(--text);
-  transition: transform 0.12s, background 0.15s;
+  transition: transform 0.12s, background 0.15s, scale var(--duration-press) var(--ease-out);
   animation: tileIn 0.32s cubic-bezier(0.25, 0.46, 0.45, 0.94) both;
   animation-delay: calc(var(--i, 0) * 60ms);
 }
 
-.typeTile:active { transform: scale(0.98); background: var(--surface3); }
+.typeTile:active { scale: 0.98; background: var(--surface3); }
 
 @keyframes tileIn {
   from { opacity: 0; transform: translateY(10px); }

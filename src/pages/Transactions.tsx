@@ -1,6 +1,7 @@
 import {useState, useMemo, useEffect} from 'react';
 import {createPortal} from 'react-dom';
 import {
+    HiEllipsisHorizontal,
     HiTrash,
     HiPencil,
     HiChevronLeft,
@@ -15,6 +16,7 @@ import {
     HiPaperAirplane,
     HiCheck,
     HiMinus,
+    HiArrowsRightLeft,
 } from 'react-icons/hi2';
 import {useApp} from '../context';
 import {EMPTY_HISTORY_FILTERS, type HistoryFilters} from '../utils/historyFilters';
@@ -35,14 +37,18 @@ import EditReturnModal from '../components/EditReturnModal';
 import EditTransferModal from '../components/EditTransferModal';
 import ChartView from '../components/ChartView';
 import PageLoader from '../components/PageLoader';
+import EmptyState from '../components/plastic/EmptyState';
 import type {Transaction} from '../types';
 import {BASE_CURRENCY} from '../utils/nbuRates';
 import type {NewTransaction} from '../hooks/useTransactions';
 import styles from './Transactions.module.css';
+import Modal from '../components/Modal';
+import actionStyles from '../components/ActionList.module.css';
 import {useTranslation} from 'react-i18next';
 import {Input} from "../components/FormField.tsx";
 import {useModalClose} from '../hooks/useModalClose';
 import {useSwipeDismiss} from '../hooks/useSwipeDismiss';
+import {useDialogFocus} from '../hooks/useDialogFocus';
 import {
     getTransactionKind,
     isRegularTransaction,
@@ -94,12 +100,14 @@ const Transactions = () => {
     const {
         swipeRef: filterSwipeRef,
         swipeAreaProps: filterSwipeProps,
-        swipeStyle: filterSwipeStyle,
+        swipeLayerRef: filterSwipeLayerRef,
     } = useSwipeDismiss(closeFilterPanel);
+    const filterDialogRef = useDialogFocus(closeFilterPanel);
     const [showAdd, setShowAdd] = useState(false);
     const [editingTx, setEditingTx] = useState<Transaction | null>(null);
     const [editingReturnTx, setEditingReturnTx] = useState<Transaction | null>(null);
     const [editingTransferTx, setEditingTransferTx] = useState<Transaction | null>(null);
+    const [detailsTx, setDetailsTx] = useState<Transaction | null>(null);
     const [returnTx, setReturnTx] = useState<Transaction | null>(null);
     const [showReturn, setShowReturn] = useState(false);
 
@@ -540,6 +548,21 @@ const Transactions = () => {
                 </div>
             )}
 
+            {detailsTx && <Modal title={detailsTx.sourceLabel || categoryName(getCategory(detailsTx.categoryId)) || t('common.transaction')} onClose={() => setDetailsTx(null)}>
+              <div className={actionStyles.summary}>
+                <p>{t(detailsTx.source === 'transfer' ? 'common.transfer' : detailsTx.type === 'income' ? 'common.income' : 'common.expenses')}</p>
+                <strong>{detailsTx.source === 'transfer' ? '⇄ ' : detailsTx.type === 'income' ? '+' : '−'}{formatAmount(detailsTx.amount, detailsTx.currency)}</strong>
+                <p>{formatFullDate(detailsTx.date, locale)}</p>
+                {detailsTx.cardId && <p>{getCardLabel(detailsTx.cardId)}</p>}
+                {detailsTx.comment && <p>{detailsTx.comment}</p>}
+              </div>
+              <div className={actionStyles.list}>
+                {isReturnableTransaction(detailsTx) && <button onClick={() => { setReturnTx(detailsTx); setDetailsTx(null); }}><HiArrowUturnLeft size={20}/>{t('return.history_label')}</button>}
+                {(isRegularTransaction(detailsTx) || detailsTx.source === 'return' || detailsTx.source === 'transfer') && <button onClick={() => { openTransactionEditor(detailsTx); setDetailsTx(null); }}><HiPencil size={20}/>{t('common.edit')}</button>}
+                <button className={actionStyles.danger} onClick={() => { const tx = detailsTx; setDetailsTx(null); void handleDelete(tx); }}><HiTrash size={20}/>{t('common.delete')}</button>
+              </div>
+            </Modal>}
+
             {/* Monthly summary */}
             <div className={styles.summaryRow}>
                 <div className={styles.summaryItem}>
@@ -613,20 +636,14 @@ const Transactions = () => {
             {/* List view */}
             {viewMode === 'list' && (
                 grouped.groups.length === 0 ? (
-                    <div className={styles.empty}>
-                        <div className={styles.emptyIcon}>{hasAnyFilter ? '🔍' : '📭'}</div>
-                        <p className={styles.emptyTitle}>
-                            {hasAnyFilter ? t('transactions.filter_no_match') : t('transactions.empty')}
-                        </p>
-                        {hasAnyFilter && (
-                            <>
-                                <p className={styles.emptyHint}>{t('transactions.filter_no_match_hint')}</p>
-                                <button className={styles.emptyClearBtn} onClick={resetFilters}>
-                                    {t('transactions.filter_clear_btn')}
-                                </button>
-                            </>
-                        )}
-                    </div>
+                    <EmptyState
+                        title={hasAnyFilter ? t('transactions.filter_no_match') : t('transactions.empty')}
+                        hint={hasAnyFilter ? t('transactions.filter_no_match_hint') : t('ui.empty_history_hint')}
+                        actionLabel={hasAnyFilter ? t('transactions.filter_clear_btn') : t('common.add_transaction')}
+                        onAction={hasAnyFilter ? resetFilters : () => setShowAdd(true)}
+                        actionIcon={hasAnyFilter ? <HiXMark size={18} /> : undefined}
+                        icon={<HiArrowsRightLeft size={30} />}
+                    />
                 ) : (
                     <div className={styles.groups}>
                         {grouped.groups.map(([dateLabel, txs]) => {
@@ -747,27 +764,7 @@ const Transactions = () => {
                                                                 </p>
                                                             )}
                                                         </div>
-                                                        {tx.scope !== 'household' && <div className={styles.txActions}>
-                                                            {isReturnableTransaction(tx) && (
-                                                                <button className={styles.returnBtn}
-                                                                        onClick={() => setReturnTx(tx)}
-                                                                        title={t('return.history_label')}>
-                                                                    <HiArrowUturnLeft size={13}/>
-                                                                </button>
-                                                            )}
-                                                            {(isRegularTransaction(tx) || isReturn || tx.source === 'transfer') && (
-                                                                <button className={styles.editBtn}
-                                                                        aria-label={t('common.edit')}
-                                                                        onClick={() => openTransactionEditor(tx)}>
-                                                                    <HiPencil size={13}/>
-                                                                </button>
-                                                            )}
-                                                            <button className={styles.delBtn}
-                                                                    aria-label={t('common.delete')}
-                                                                    onClick={() => handleDelete(tx)}>
-                                                                <HiTrash size={13}/>
-                                                            </button>
-                                                        </div>}
+                                                        {tx.scope !== 'household' && <button className={styles.moreBtn} aria-label={t('ui.details')} onClick={() => setDetailsTx(tx)}><HiEllipsisHorizontal size={20} /></button>}
                                                     </div>
                                                 </div>
                                                 {isExpanded && mergedRefunds.map(refund => (
@@ -813,10 +810,15 @@ const Transactions = () => {
             {/* Filter Panel */}
             {showFilterPanel && createPortal(
                 <div
+                    ref={filterDialogRef}
+                    role="dialog"
+                    aria-modal="true"
+                    aria-label={t('common.filters')}
+                    tabIndex={-1}
                     className={`${styles.filterOverlay} ${isFilterClosing ? styles.filterOverlayClosing : ''}`}
                     onClick={closeFilterPanel}
                 >
-                    <div className={styles.filterSwipeLayer} style={filterSwipeStyle}>
+                    <div className={styles.filterSwipeLayer} ref={filterSwipeLayerRef}>
                         <div
                             ref={filterSwipeRef}
                             className={`${styles.filterPanel} ${filterView !== 'main' ? styles.filterPanelTall : ''} ${isFilterClosing ? styles.filterPanelClosing : ''}`}

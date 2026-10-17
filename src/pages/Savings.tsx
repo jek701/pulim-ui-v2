@@ -79,7 +79,7 @@ const Savings = ({ addTrigger, onEmptyChange }: { addTrigger?: number; onEmptyCh
         <EmptyState
           title={t('savings.empty')}
           hint={t('savings.empty_hint')}
-          actionLabel={t('savings.empty_btn')}
+          actionLabel={t(isPremium ? 'savings.empty_btn' : 'ui.premium_goal_action')}
           onAction={requestAdd}
           ghosts={[['#A16207', '#F59E0B'], ['#0369A1', '#22D3EE'], ['#7C3AED', '#C026D3']]}
           emoji="🐷"

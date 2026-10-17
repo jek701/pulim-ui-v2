@@ -129,7 +129,7 @@ const PlannedExpenseModal: React.FC<Props> = ({ initial, onSave, onClose }) => {
         <div className={styles.amountRow}>
           <div className={styles.amountInput}>
             <label className={styles.fieldLabel}>{t('common.amount')}</label>
-            <NumberInput
+            <NumberInput aria-label={t('common.amount')}
               className={styles.input}
               value={amountStr}
               onChange={setAmountStr}

@@ -61,10 +61,10 @@
   gap: 6px;
   padding: 4px 0;
   color: var(--text);
-  transition: transform 0.12s;
+  transition: transform 0.12s, scale var(--duration-press) var(--ease-out);
 }
 
-.action:active { transform: scale(0.94); }
+.action:active { scale: 0.98; }
 
 .actionIcon {
   display: flex;
@@ -96,3 +96,5 @@
 }
 
 .actionDanger .actionLabel { color: var(--expense); }
+
+.stats strong { white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; }

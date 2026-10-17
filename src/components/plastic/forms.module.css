@@ -21,7 +21,7 @@
   border: 1px solid var(--border);
   border-radius: var(--r);
   padding: 0 12px;
-  font-size: 15px;
+  font-size: 16px;
   color: var(--text);
   margin-bottom: 4px;
 }
@@ -40,10 +40,10 @@
   color: #fff;
   font-size: 16px;
   font-weight: 600;
-  transition: opacity 0.2s, transform 0.12s;
+  transition: opacity 0.2s, transform 0.12s, scale var(--duration-press) var(--ease-out);
 }
 
-.saveBtn:active:not(:disabled) { transform: scale(0.98); }
+.saveBtn:active:not(:disabled) { scale: 0.98; }
 
 .disabled { opacity: 0.5; cursor: not-allowed; }
 
@@ -115,7 +115,7 @@
   border-radius: 50%;
   background: #fff;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
-  transition: transform 0.22s cubic-bezier(0.3, 1.4, 0.6, 1);
+  transition: transform 0.22s cubic-bezier(0.3, 1.4, 0.6, 1), scale var(--duration-press) var(--ease-out);
 }
 
 .switch input:checked + span { background: var(--income); }

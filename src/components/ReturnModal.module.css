@@ -207,7 +207,7 @@
   color: var(--text2);
   border: 1.5px solid transparent;
   cursor: pointer;
-  transition: all 0.15s;
+  transition: color 150ms ease, background-color 150ms ease, border-color 150ms ease, transform 120ms var(--ease-out), scale var(--duration-press) var(--ease-out);
 }
 
 .cardActive {

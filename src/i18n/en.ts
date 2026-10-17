@@ -1,4 +1,26 @@
 const en = {
+  ui: {
+    show_excluded: "Show {{count}} excluded accounts",
+    hide_excluded: "Hide excluded accounts",
+    paid_percent: "{{percent}}% paid",
+
+    details: "Details",
+    additional: "Icon, note & status",
+    included_accounts: "In total balance: {{count}} of {{total}} accounts",
+    no_currency_account: "Add an account in {{currency}} to continue.",
+    payment_record_hint: "Records an expense and moves the next billing date forward.",
+    calendar_entry: "Calendar & planned expenses",
+
+    budget_setup_title: "Give your month a plan",
+    budget_setup_hint: "Set spending limits and see what is left at a glance.",
+    budget_setup_action: "Set up a budget",
+    all_categories: "All categories",
+    fewer_categories: "Show fewer",
+    transaction_details: "Date & note",
+    empty_history_hint: "Record your first transaction to start seeing where your money goes.",
+    premium_goal_action: "Create a goal · Premium",
+  },
+
   // ── Bottom Nav ──────────────────────────────────────────────────────────────
   nav: {
     home: 'Home',
@@ -324,7 +346,7 @@ const en = {
     exchange_rates_source: 'Source: NBU (cbu.uz)',
     exchange_rates_error: 'Could not load rates',
     ask_ai_title: 'Ask AI about your finances',
-    ask_ai_subtitle: 'Get insights from your last 90 days',
+    ask_ai_subtitle: "Explore your finances with AI",
   },
 
   ask_ai: {
@@ -1006,11 +1028,11 @@ const en = {
     sub_premium_trial: 'Premium trial',
     sub_trial_days_left: '{{n}} days of trial left',
     sub_premium_active: 'Premium active',
-    sub_renews_on: 'Renews on {{date}}',
+    sub_renews_on: "Valid until {{date}}",
     sub_trial_ends_on: 'Trial ends on {{date}}',
     sub_upgrade_btn: 'Upgrade to Premium',
     sub_start_trial_btn: '7 days free',
-    sub_manage_btn: 'Manage subscription',
+    sub_manage_btn: "Extend Premium",
     sub_ai_usage: 'AI messages in the current 30-day period',
     sub_cards_usage: 'Accounts',
     sub_what_you_get: 'What you get',

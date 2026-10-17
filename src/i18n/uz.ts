@@ -1,4 +1,26 @@
 const uz = {
+  ui: {
+    show_excluded: "Balansdan tashqari {{count}} hisobni ko‘rsatish",
+    hide_excluded: "Balansdan tashqari hisoblarni yashirish",
+    paid_percent: "{{percent}}% to‘langan",
+
+    details: "Batafsil",
+    additional: "Belgi, izoh va holat",
+    included_accounts: "Umumiy balansda: {{total}} hisobdan {{count}} tasi",
+    no_currency_account: "Davom etish uchun {{currency}} hisobini qo‘shing.",
+    payment_record_hint: "Xarajatni yozadi va keyingi to‘lov sanasini oldinga suradi.",
+    calendar_entry: "Taqvim va rejalashtirilgan xarajatlar",
+
+    budget_setup_title: "Pulingiz uchun reja",
+    budget_setup_hint: "Oylik limitlarni belgilang va qancha qolganini kuzating.",
+    budget_setup_action: "Budjetni sozlash",
+    all_categories: "Barcha kategoriyalar",
+    fewer_categories: "Yig‘ish",
+    transaction_details: "Sana va izoh",
+    empty_history_hint: "Pul qayerga ketayotganini ko‘rish uchun birinchi amaliyotni qo‘shing.",
+    premium_goal_action: "Maqsad yaratish · Premium",
+  },
+
     // ── Bottom Nav ──────────────────────────────────────────────────────────────
     nav: {
         home: 'Asosiy',
@@ -324,7 +346,7 @@ const uz = {
         exchange_rates_source: 'Manba: O‘zbekiston MB (cbu.uz)',
         exchange_rates_error: 'Kurslarni yuklab bo‘lmadi',
         ask_ai_title: 'Moliyangiz haqida AI’dan so‘rang',
-        ask_ai_subtitle: 'So‘nggi 90 kun bo‘yicha tahlil oling',
+        ask_ai_subtitle: "Moliyangizni AI bilan tahlil qiling",
     },
 
     ask_ai: {
@@ -1006,11 +1028,11 @@ const uz = {
         sub_premium_trial: 'Premium sinov',
         sub_trial_days_left: 'Sinov muddati: {{n}} kun qoldi',
         sub_premium_active: 'Premium faol',
-        sub_renews_on: '{{date}} sanasida yangilanadi',
+        sub_renews_on: "{{date}} gacha amal qiladi",
         sub_trial_ends_on: 'Sinov muddati {{date}} gacha',
         sub_upgrade_btn: 'Premiumga o‘tish',
         sub_start_trial_btn: '7 kun bepul',
-        sub_manage_btn: 'Obunani boshqarish',
+        sub_manage_btn: "Premium muddatini uzaytirish",
         sub_ai_usage: 'Joriy 30 kunlik davrdagi AI xabarlar',
         sub_cards_usage: 'Hisoblar',
         sub_what_you_get: 'Premium nima beradi',

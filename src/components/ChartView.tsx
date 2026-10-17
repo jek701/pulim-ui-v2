@@ -138,15 +138,17 @@ const ChartView = ({ chartType, transactions, categories, viewDate, filters, dem
       if (getTransactionKind(item) === 'return') days[day].expense -= item.amount;
       else days[day][item.type] += item.amount;
     });
-    return days;
-  }, [daysInMonth, monthTxs]);
+    const today = new Date();
+    return days.map(point => viewDate.year === today.getFullYear() && viewDate.month === today.getMonth() && point.day > today.getDate() && point.income === 0 && point.expense === 0
+      ? { ...point, income: null, expense: null } : point);
+  }, [daysInMonth, monthTxs, viewDate.year, viewDate.month]);
 
   const content = (
       <div className={styles.wrap}>
         <div className={styles.chartContext}>
           <div className={styles.chartContextLabel}>
             <i className={view === 'income' ? styles.incomeDot : view === 'expense' ? styles.expenseDot : styles.bothDot}/>
-            <strong>{t(`charts.tab_${view === 'expense' ? 'expenses' : view}`)}</strong>
+            {view === 'both' ? <><strong style={{color: 'var(--income)'}}>{t('common.income')}</strong><span>·</span><strong style={{color: 'var(--expense)'}}>{t('common.expenses')}</strong></> : <strong>{t(`charts.tab_${view === 'expense' ? 'expenses' : view}`)}</strong>}
           </div>
           {currencies.length > 1 && (
             <label className={styles.currencySelect}>

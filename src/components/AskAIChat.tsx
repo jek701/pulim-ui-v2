@@ -22,6 +22,7 @@ import dayjs from '../utils/dayjs';
 import styles from './AskAIChat.module.css';
 import { useModalClose } from '../hooks/useModalClose';
 import { useSwipeDismiss } from '../hooks/useSwipeDismiss';
+import { useDialogFocus } from '../hooks/useDialogFocus';
 
 const MarkdownContent = memo(({ text }: { text: string }) => (
   <ReactMarkdown remarkPlugins={[remarkGfm]}>{text}</ReactMarkdown>
@@ -35,7 +36,8 @@ const AskAIChat = ({ onClose }: Props) => {
   const { t, i18n } = useTranslation();
   const { confirm, node: confirmNode } = useConfirm();
   const { isClosing, requestClose } = useModalClose(onClose);
-  const { swipeRef, swipeAreaProps, swipeStyle } = useSwipeDismiss(requestClose);
+  const dialogRef = useDialogFocus(requestClose);
+  const { swipeRef, swipeAreaProps, swipeLayerRef } = useSwipeDismiss(requestClose);
   const { user } = useApp();
   const qc = useQueryClient();
   const { chats, remove } = useAiChats(user?.uid ?? null);
@@ -237,8 +239,8 @@ const AskAIChat = ({ onClose }: Props) => {
   const headerTitle = activeChat?.title ?? t('ask_ai.title');
 
   return createPortal(
-    <div className={`${styles.overlay} ${isClosing ? styles.overlayClosing : ''}`} onClick={requestClose}>
-      <div className={styles.swipeLayer} style={swipeStyle}>
+    <div ref={dialogRef} role="dialog" aria-modal="true" aria-label={t('ask_ai.title')} tabIndex={-1} className={`${styles.overlay} ${isClosing ? styles.overlayClosing : ''}`} onClick={requestClose}>
+      <div className={styles.swipeLayer} ref={swipeLayerRef}>
         <div
           ref={swipeRef}
           className={`${styles.modal} ${isClosing ? styles.modalClosing : ''}`}
@@ -418,7 +420,7 @@ const AskAIChat = ({ onClose }: Props) => {
               )}
               {chats.map(c => {
                 const last = c.messages[c.messages.length - 1];
-                const preview = last?.content?.slice(0, 80).replace(/\s+/g, ' ') ?? '';
+                const preview = last?.content?.replace(/[#*_`>|]/g, '').replace(/\s+/g, ' ').slice(0, 80) ?? '';
                 return (
                   <button
                     key={c.id}

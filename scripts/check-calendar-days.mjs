@@ -1,0 +1,16 @@
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import ts from 'typescript';
+const source = await readFile(new URL('../src/utils/calendarDays.ts', import.meta.url), 'utf8');
+const { outputText } = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.ESNext } });
+const { calendarDaysUntil } = await import(`data:text/javascript;base64,${Buffer.from(outputText).toString('base64')}`);
+const date = (year, month, day, hour = 0) => new Date(year, month - 1, day, hour).getTime();
+assert.equal(calendarDaysUntil(date(2026, 10, 20, 0), date(2026, 10, 16, 23)), 4);
+assert.equal(calendarDaysUntil(date(2026, 10, 20, 23), date(2026, 10, 16, 23)), 4, 'same display date has same countdown');
+assert.equal(calendarDaysUntil(date(2026, 10, 16, 0), date(2026, 10, 16, 23)), 0);
+assert.equal(calendarDaysUntil(date(2026, 10, 15, 23), date(2026, 10, 16, 0)), -1);
+assert.equal(calendarDaysUntil(date(2028, 3, 1), date(2028, 2, 28)), 2, 'leap day');
+process.env.TZ = 'America/New_York';
+assert.equal(calendarDaysUntil(date(2026, 3, 9), date(2026, 3, 7)), 2, 'spring DST');
+assert.equal(calendarDaysUntil(date(2026, 11, 2), date(2026, 10, 31)), 2, 'fall DST');
+console.log('Calendar-day checks passed (7 cases, including DST).');

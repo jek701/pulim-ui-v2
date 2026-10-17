@@ -29,7 +29,7 @@ const confetti = [
 
 const PaymentResultModal: React.FC<Props> = ({ result, onClose }) => {
   const { t, i18n } = useTranslation();
-  const { swipeRef, swipeAreaProps, swipeStyle } = useSwipeDismiss(onClose);
+  const { swipeRef, swipeAreaProps, swipeLayerRef } = useSwipeDismiss(onClose);
 
   useEffect(() => {
     if (!result) return;
@@ -70,7 +70,7 @@ const PaymentResultModal: React.FC<Props> = ({ result, onClose }) => {
           exit={{ opacity: 0 }}
           role="presentation"
         >
-          <div className={styles.swipeLayer} style={swipeStyle}>
+          <div className={styles.swipeLayer} ref={swipeLayerRef}>
             <motion.section
               className={styles.card}
               initial={{ opacity: 0, y: 42, scale: 0.94 }}

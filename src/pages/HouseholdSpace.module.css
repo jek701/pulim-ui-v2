@@ -117,7 +117,7 @@
 .memberNameEditor > span { display: block; margin-top: 7px; color: var(--expense); font-size: 10px; }
 .accessList { border-radius: 14px; }
 .accessToggle { width: 40px; height: 23px; padding: 3px; flex: 0 0 auto; border-radius: 99px; background: var(--surface3); }
-.accessToggle i { display: block; width: 17px; height: 17px; border-radius: 50%; background: #fff; transition: transform .18s ease; }
+.accessToggle i { display: block; width: 17px; height: 17px; border-radius: 50%; background: #fff; transition: transform .18s ease, scale var(--duration-press) var(--ease-out); }
 .accessToggleOn { background: var(--accent); }
 .accessToggleOn i { transform: translateX(17px); }
 .balancePermission { width: 31px; height: 31px; flex: 0 0 auto; display: grid; place-items: center; border-radius: 10px; color: var(--text3); background: var(--surface2); }

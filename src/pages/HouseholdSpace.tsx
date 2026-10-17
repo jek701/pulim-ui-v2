@@ -23,7 +23,7 @@ import { formatAmount, formatDate, formatMonth, formatTime } from '../utils/form
 import type { Budget, Card, Category, Transaction } from '../types';
 import AddTransactionModal from '../components/AddTransactionModal';
 import AccountFormModal from '../components/accounts/AccountFormModal';
-import AccountPlastic, { HIDDEN_AMOUNT } from '../components/accounts/AccountPlastic';
+import AccountRow from '../components/accounts/AccountRow';
 import PageLoader from '../components/PageLoader';
 import { useConfirm } from '../components/ConfirmDialog';
 import { usePremiumGate } from '../components/PremiumLock';
@@ -337,7 +337,7 @@ const FamilyAccounts = ({ family }: { family: FamilyState }) => {
 
       <section className={styles.accountSection}>
         <div className={styles.sectionHeader}><h2>{t('family.common_accounts')}</h2><span>{shared.length}</span></div>
-        {shared.length ? shared.map(card => <AccountPlastic key={card.id} card={card} />) : (
+        {shared.length ? shared.map(card => <AccountRow key={card.id} card={card} showChevron={false} />) : (
           <button className={styles.addAccountEmpty} type="button" onClick={requestAdd}><HiBanknotes size={25} /><b>{t('family.add_common_account')}</b><span>{t('family.add_common_account_hint')}</span></button>
         )}
       </section>
@@ -345,11 +345,7 @@ const FamilyAccounts = ({ family }: { family: FamilyState }) => {
       <section className={styles.accountSection}>
         <div className={styles.sectionHeader}><h2>{t('family.available_personal_cards')}</h2><span>{personal.length}</span></div>
         {personal.length ? <div className={styles.personalCards}>{personal.map(card => (
-          <div className={styles.personalCard} key={card.id}>
-            <span className={styles.cardIcon}><HiCreditCard size={20} /></span>
-            <div><b>{card.name}</b><p>{card.ownerName} · {card.bank || card.currency}</p></div>
-            <strong>{card.balanceHidden ? HIDDEN_AMOUNT : formatAmount(card.balance, card.currency)}</strong>
-          </div>
+          <AccountRow key={card.id} card={card} showChevron={false} />
         ))}</div> : <p className={styles.mutedHint}>{t('family.no_shared_cards')}</p>}
       </section>
 

@@ -75,3 +75,9 @@
 .summaryItem span { display: block; margin-top: 2px; color: var(--text3); font-size: 9px; }
 .income { color: var(--income); }
 .expense { color: var(--expense); }
+
+.currencySelect { min-height: 44px; }
+.currencySelect > span { font-size: 12px; font-weight: 500; }
+.currencySelect select { height: 36px; font-size: 14px; font-weight: 600; }
+.summaryItem p, .summaryItem span { font-size: 12px; }
+.summaryItem strong { font-size: 16px; font-variant-numeric: tabular-nums; white-space: normal; overflow: visible; overflow-wrap: anywhere; }

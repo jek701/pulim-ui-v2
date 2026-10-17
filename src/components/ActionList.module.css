@@ -1,0 +1,8 @@
+.list { display: flex; flex-direction: column; overflow: hidden; border: 1px solid var(--border); border-radius: 16px; background: var(--surface2); }
+.list button { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 52px; padding: 14px 16px; text-align: left; color: var(--text); font-size: 15px; border-bottom: 1px solid var(--border); }
+.list button:last-child { border-bottom: 0; }
+.list button:active { background: var(--surface3); }
+.danger { color: var(--expense) !important; }
+.summary { display: flex; flex-direction: column; gap: 10px; padding: 4px 0 12px; overflow-wrap: anywhere; }
+.summary strong { font-size: 30px; font-weight: 700; letter-spacing: -.035em; font-variant-numeric: tabular-nums; }
+.summary p { color: var(--text2); font-size: 14px; line-height: 1.5; }

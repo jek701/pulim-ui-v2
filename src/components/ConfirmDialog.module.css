@@ -49,11 +49,11 @@
   align-items: center;
   justify-content: center;
   gap: 6px;
-  transition: transform 0.12s, background 0.15s;
+  transition: transform 0.12s, background 0.15s, scale var(--duration-press) var(--ease-out);
 }
 
 .btn:active {
-  transform: scale(0.98);
+  scale: 0.98;
 }
 
 .cancel {

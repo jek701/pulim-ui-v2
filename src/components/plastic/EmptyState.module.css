@@ -34,7 +34,7 @@
   margin-left: -75px;
   border-radius: 14px;
   box-shadow: 0 14px 28px -16px rgba(0, 0, 0, 0.6);
-  animation: float 4s ease-in-out infinite;
+
 }
 
 .ghost1 {
@@ -77,11 +77,14 @@
   color: #fff;
   font-size: 15px;
   font-weight: 600;
-  transition: transform 0.12s;
+  transition: transform 0.12s, scale var(--duration-press) var(--ease-out);
 }
 
-.emptyBtn:active { transform: scale(0.96); }
+.emptyBtn:active { scale: 0.98; }
 
 @media (prefers-reduced-motion: reduce) {
   .emptyArt span { animation: none; }
 }
+
+.emptyIcon { width: 68px; height: 68px; margin: 12px 0 10px; display: grid; place-items: center; border: 1px solid var(--border); border-radius: 22px; background: var(--surface); color: var(--accent2); }
+.emptyBtn { min-height: 48px; border-radius: 16px; padding: 12px 20px; }

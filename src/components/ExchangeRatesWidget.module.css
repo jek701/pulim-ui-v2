@@ -1,8 +1,8 @@
 .card {
-  margin: 0 16px 20px;
+  margin: 0 16px var(--card-gap);
   background: var(--surface);
-  border-radius: var(--r-lg);
-  padding: 16px 18px;
+  border-radius: var(--r-card);
+  padding: 14px 16px;
 }
 
 .title {
@@ -11,13 +11,13 @@
   color: var(--text3);
   text-transform: uppercase;
   letter-spacing: 0.05em;
-  margin-bottom: 10px;
+  margin-bottom: 8px;
 }
 
 .list {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 6px;
 }
 
 .row {
@@ -72,7 +72,7 @@
 }
 
 .source {
-  margin-top: 10px;
+  margin-top: 8px;
   font-size: 10px;
   color: var(--text3);
   text-align: right;

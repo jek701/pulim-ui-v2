@@ -1,0 +1,15 @@
+.row {
+  display: flex; align-items: center; gap: 12px; min-height: 80px;
+  padding: 16px; border-radius: var(--r-card); background: var(--surface);
+  border: 1px solid var(--border); color: var(--text);
+}
+.icon { display: grid; place-items: center; width: 42px; height: 42px; flex-shrink: 0;
+  border-radius: 13px; font-size: 19px; color: var(--accent2); background: color-mix(in srgb, var(--accent) 12%, var(--surface)); }
+.main { display: flex; flex: 1; min-width: 0; flex-direction: column; gap: 4px; }
+.main strong { font-size: 15px; font-weight: 600; overflow-wrap: anywhere; letter-spacing: -.015em; }
+.main span, .main small, .value span { font-size: 12px; line-height: 1.35; color: var(--text3); }
+.value { display: flex; flex-direction: column; gap: 5px; text-align: right; max-width: 53%; }
+.value strong { font-size: 15px; font-weight: 600; letter-spacing: -.02em; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.chevron { color: var(--text3); flex-shrink: 0; }
+.overdue { color: var(--expense) !important; }
+@media (max-width: 360px) { .row { padding: 13px; gap: 9px; } .value { max-width: 48%; } .icon { width: 36px; height: 36px; } }

@@ -4,6 +4,9 @@ import { formatShortDate } from '../../utils/format';
 import { debtRemaining, debtTotal, isDebtOverdue } from '../../utils/debtMath';
 import plastic from '../plastic/Plastic.module.css';
 import styles from './DebtPlastic.module.css';
+import row from '../FinanceRow.module.css';
+import { formatAmount } from '../../utils/format';
+import { HiChevronRight } from 'react-icons/hi2';
 
 const fmt = (n: number) => (Math.round(n * 100) / 100).toLocaleString('uz-Latn-UZ');
 
@@ -28,6 +31,18 @@ const DebtPlastic = ({ debt, size = 'sm' }: Props) => {
   const overdue = isDebtOverdue(debt);
   const [from, to] = GRADIENT[debt.isPaid ? 'paid' : debt.direction];
   const comm = debt.commission;
+
+  if (size === 'sm') return <div className={row.row}>
+    <span className={row.icon} aria-hidden>{debt.person.trim().charAt(0).toUpperCase()}</span>
+    <div className={row.main}>
+      <strong>{debt.person}</strong>
+      <span className={overdue ? row.overdue : undefined}>{debt.isPaid ? t('debts.label_paid') : overdue ? t('debts.overdue_chip') : debt.dueDate ? formatShortDate(debt.dueDate, i18n.language) : t('debts.label_remaining')}</span>
+      {debt.comment && <small>{debt.comment}</small>}
+    </div>
+    <div className={row.value}><strong>{formatAmount(debt.isPaid ? total : remaining, debt.currency)}</strong>
+      {partly && <span>{t('ui.paid_percent', {percent: Math.round(paid / total * 100)})}</span>}
+    </div><HiChevronRight className={row.chevron} size={15} aria-hidden />
+  </div>;
 
   return (
     <div
@@ -56,7 +71,6 @@ const DebtPlastic = ({ debt, size = 'sm' }: Props) => {
       </div>
 
       {/* The sheet shows the full comment under the large plastic instead. */}
-      {debt.comment && size === 'sm' && <p className={styles.comment}>{debt.comment}</p>}
 
       <div className={plastic.bottom}>
         <div className={plastic.amountWrap}>

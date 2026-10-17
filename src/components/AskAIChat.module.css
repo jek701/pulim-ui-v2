@@ -36,7 +36,7 @@
   background: var(--surface, #fff);
   display: flex;
   flex-direction: column;
-  animation: modalIn 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: modalIn 240ms var(--ease-drawer) both;
   position: relative;
 }
 
@@ -66,7 +66,7 @@
 }
 
 .modalClosing {
-  animation: modalOut 0.24s cubic-bezier(0.4, 0, 1, 1) forwards;
+  animation: modalOut 0.24s var(--ease-out) forwards;
 }
 
 @keyframes modalOut {
@@ -116,7 +116,9 @@
   transition: background 0.15s, color 0.15s;
   flex-shrink: 0;
 }
-.iconBtn:hover { background: var(--bg); color: var(--text); }
+@media (hover: hover) and (pointer: fine) {
+  .iconBtn:hover { background: var(--bg); color: var(--text); }
+}
 
 .headerIcon {
   width: 32px; height: 32px;
@@ -154,7 +156,9 @@
   display: flex; align-items: center; justify-content: center;
   transition: background 0.15s;
 }
-.closeBtn:hover { background: var(--bg); }
+@media (hover: hover) and (pointer: fine) {
+  .closeBtn:hover { background: var(--bg); }
+}
 
 /* Scroller */
 .scroller {
@@ -184,7 +188,7 @@
   display: flex; align-items: center; justify-content: center;
   margin-bottom: 14px;
   box-shadow: 0 12px 28px -8px rgba(147, 51, 234, 0.55);
-  animation: pulseGlow 3s ease-in-out infinite;
+
 }
 
 @keyframes pulseGlow {
@@ -225,7 +229,7 @@
   color: var(--text);
   text-align: left;
   cursor: pointer;
-  transition: all 0.15s;
+  transition: color 150ms ease, background-color 150ms ease, border-color 150ms ease, transform 120ms var(--ease-out), scale var(--duration-press) var(--ease-out);
   animation: suggIn 0.4s cubic-bezier(0.22, 1, 0.36, 1) both;
   font-family: inherit;
 }
@@ -235,10 +239,12 @@
   to { opacity: 1; transform: translateY(0); }
 }
 
-.suggestion:hover {
-  border-color: #9333ea;
-  background: linear-gradient(135deg, rgba(147, 51, 234, 0.05), rgba(236, 72, 153, 0.05));
-  transform: translateY(-1px);
+@media (hover: hover) and (pointer: fine) {
+  .suggestion:hover {
+    border-color: #9333ea;
+    background: linear-gradient(135deg, rgba(147, 51, 234, 0.05), rgba(236, 72, 153, 0.05));
+    transform: translateY(-1px);
+  }
 }
 
 /* Bubbles */
@@ -441,10 +447,12 @@
   cursor: pointer;
 }
 
-.messageActions button:hover,
-.messageActions .actionActive {
-  color: var(--accent2);
-  background: rgba(147, 51, 234, 0.09);
+@media (hover: hover) and (pointer: fine) {
+  .messageActions button:hover,
+  .messageActions .actionActive {
+    color: var(--accent2);
+    background: rgba(147, 51, 234, 0.09);
+  }
 }
 
 /* Streaming cursor */
@@ -538,7 +546,7 @@
   color: var(--text3);
   display: flex; align-items: center; justify-content: center;
   cursor: pointer;
-  transition: all 0.15s;
+  transition: color 150ms ease, background-color 150ms ease, border-color 150ms ease, transform 120ms var(--ease-out), scale var(--duration-press) var(--ease-out);
   flex-shrink: 0;
 }
 
@@ -550,7 +558,9 @@
   box-shadow: 0 4px 12px -2px rgba(147, 51, 234, 0.5);
 }
 
-.sendActive:hover { transform: scale(1.05); }
+@media (hover: hover) and (pointer: fine) {
+  .sendActive:hover { transform: scale(1.05); }
+}
 
 .stopBtn {
   background: var(--expense, #ff453a);
@@ -606,13 +616,15 @@
   font-weight: 600;
   cursor: pointer;
   box-shadow: 0 6px 16px -4px rgba(147, 51, 234, 0.4);
-  transition: transform 0.15s, box-shadow 0.15s;
+  transition: transform 0.15s, box-shadow 0.15s, scale var(--duration-press) var(--ease-out);
   font-family: inherit;
 }
 
-.newChatBtn:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 8px 20px -4px rgba(147, 51, 234, 0.55);
+@media (hover: hover) and (pointer: fine) {
+  .newChatBtn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 8px 20px -4px rgba(147, 51, 234, 0.55);
+  }
 }
 
 .chatListScroller {
@@ -651,9 +663,11 @@
   width: 100%;
 }
 
-.chatListItem:hover {
-  background: var(--bg);
-  border-color: var(--border, rgba(0,0,0,0.06));
+@media (hover: hover) and (pointer: fine) {
+  .chatListItem:hover {
+    background: var(--bg);
+    border-color: var(--border, rgba(0,0,0,0.06));
+  }
 }
 
 .chatListItemActive {
@@ -704,9 +718,22 @@
   transition: opacity 0.15s, background 0.15s, color 0.15s;
 }
 
-.chatListItem:hover .chatListItemDelete { opacity: 1; }
+@media (hover: hover) and (pointer: fine) {
+  .chatListItem:hover .chatListItemDelete { opacity: 1; }
+}
 
-.chatListItemDelete:hover {
-  background: rgba(255, 69, 58, 0.12);
-  color: var(--expense, #ff453a);
+@media (hover: hover) and (pointer: fine) {
+  .chatListItemDelete:hover {
+    background: rgba(255, 69, 58, 0.12);
+    color: var(--expense, #ff453a);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .modal { animation: overlayIn 120ms ease; }
+  .modalClosing { animation: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .suggestion, .bubble, .userBubble { animation: overlayIn 120ms ease; }
 }

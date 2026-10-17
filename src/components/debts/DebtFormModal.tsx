@@ -3,8 +3,9 @@ import { useTranslation } from 'react-i18next';
 import type { Card, CommissionType, Currency, Debt, DebtDirection } from '../../types';
 import type { NewDebt } from '../../hooks/useDebts';
 import { CURRENCIES } from '../../utils/currencies';
-import { formatAmount, toDateInput } from '../../utils/format';
+import { toDateInput } from '../../utils/format';
 import Modal from '../Modal';
+import AccountPicker from '../accounts/AccountPicker';
 import { Input, Select, Textarea } from '../FormField';
 import { NumberInput } from '../NumberInput';
 import formStyles from '../plastic/forms.module.css';
@@ -35,7 +36,7 @@ const DebtFormModal = ({ debts, cards, initialDirection = 'i_owe', onAdd, onClos
   const [error, setError] = useState('');
 
   const amount = parseFloat(amountStr) || 0;
-  const canSave = person.trim() !== '' && amount > 0 && !!accountId && !saving;
+  const canSave = person.trim() !== '' && amount > 0 && cards.some(card => card.id === accountId && card.currency === currency) && !saving;
 
   const savedPeople = Array.from(
     debts
@@ -74,6 +75,7 @@ const DebtFormModal = ({ debts, cards, initialDirection = 'i_owe', onAdd, onClos
 
   return (
     <Modal
+      draft={{direction, person, amountStr, currency, hasCommission, commType, commValue, accountId, dueDate, comment}}
       title={t('debts.modal_add')}
       onClose={onClose}
       footer={
@@ -135,7 +137,7 @@ const DebtFormModal = ({ debts, cards, initialDirection = 'i_owe', onAdd, onClos
       <div className={formStyles.row2}>
         <div>
           <label className={formStyles.fieldLabel}>{t('common.amount')}</label>
-          <NumberInput className={formStyles.numInput} placeholder="0" value={amountStr} onChange={setAmountStr} />
+          <NumberInput aria-label={t('common.amount')} className={formStyles.numInput} placeholder="0" value={amountStr} onChange={setAmountStr} />
         </div>
         <Select
           label={t('common.currency')}
@@ -145,15 +147,7 @@ const DebtFormModal = ({ debts, cards, initialDirection = 'i_owe', onAdd, onClos
         />
       </div>
 
-      <Select
-        label={t(direction === 'i_owe' ? 'debts.deposit_to_card' : 'debts.withdraw_from_card')}
-        value={accountId}
-        onChange={e => setAccountId(e.target.value)}
-        options={[
-          { value: '', label: '—' },
-          ...cards.map(c => ({ value: c.id, label: `${c.name} (${formatAmount(c.balance, c.currency)})` })),
-        ]}
-      />
+      <AccountPicker label={t(direction === 'i_owe' ? 'debts.deposit_to_card' : 'debts.withdraw_from_card')} value={accountId} onChange={setAccountId} cards={cards.filter(card => card.currency === currency)} />
 
       <label className={formStyles.switchRow}>
         <span>{t('debts.commission_label')}</span>

@@ -49,6 +49,7 @@ function SortableRow({
       <label className={styles.switch}>
         <input
           type="checkbox"
+          aria-label={label}
           checked={widget.enabled}
           onChange={onToggle}
         />

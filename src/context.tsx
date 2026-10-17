@@ -251,7 +251,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     try { localStorage.setItem('pulim.workspace', next); } catch { /* storage can be unavailable */ }
     setCategoryFilter(null);
     setHistoryFilters(EMPTY_HISTORY_FILTERS);
-    setActiveTab(current => current === 'subscriptions' || current === 'calendar' || current === 'charts' ? 'home' : current);
+    if (next === 'household') setActiveTab(current => current === 'subscriptions' || current === 'calendar' || current === 'charts' ? 'home' : current);
   }, []);
   const [transactionDeepLinkId, setTransactionDeepLinkId] = useState<string | null>(initialTransactionDeepLink);
   const [categoryFilter, setCategoryFilter] = useState<string | null>(null);

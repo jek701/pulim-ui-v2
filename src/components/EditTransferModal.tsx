@@ -3,10 +3,11 @@ import { HiCheck } from 'react-icons/hi2';
 import { useTranslation } from 'react-i18next';
 import type { Card, Transaction } from '../types';
 import type { UpdateTransferInput } from '../hooks/useTransactions';
-import { formatAmount, toDateInput } from '../utils/format';
+import { toDateInput } from '../utils/format';
 import { BASE_CURRENCY, convert, getRateToBase } from '../utils/nbuRates';
 import Modal from './Modal';
-import { Input, Select } from './FormField';
+import AccountPicker from './accounts/AccountPicker';
+import { Input } from './FormField';
 import { NumberInput } from './NumberInput';
 import styles from './SpecialTransactionModal.module.css';
 
@@ -96,13 +97,11 @@ const EditTransferModal = ({ transaction, cards, onSave, onClose }: Props) => {
     }
   };
 
-  const cardOptions = cards.map(card => ({
-    value: card.id,
-    label: `${card.name} · ${formatAmount(card.balance, card.currency)}`,
-  }));
+
 
   return (
     <Modal
+      draft={{fromCardId, toCardId, amount, toAmount, date, comment}}
       title={t('cards.modal_edit_transfer')}
       onClose={onClose}
       footer={(
@@ -120,16 +119,16 @@ const EditTransferModal = ({ transaction, cards, onSave, onClose }: Props) => {
       )}
     >
       <div className={styles.stack}>
-        <Select label={t('cards.from')} value={fromCardId} onChange={event => selectFrom(event.target.value)} options={cardOptions} />
-        <Select label={t('cards.to')} value={toCardId} onChange={event => selectTo(event.target.value)} options={cardOptions} />
+        <AccountPicker label={t('cards.from')} value={fromCardId} onChange={selectFrom} cards={cards} />
+        <AccountPicker label={t('cards.to')} value={toCardId} onChange={selectTo} cards={cards} />
         <div>
           <label className={styles.fieldLabel}>{t('cards.amount_label', { currency: fromCard?.currency ?? '' })}</label>
-          <NumberInput className={styles.numInput} value={amount} onChange={setAmount} placeholder="0" autoFocus />
+          <NumberInput aria-label={t('cards.amount_label', { currency: fromCard?.currency ?? '' })} className={styles.numInput} value={amount} onChange={setAmount} placeholder="0" autoFocus />
         </div>
         {differentCurrencies && (
           <div>
             <label className={styles.fieldLabel}>{t('cards.received_label', { currency: toCard?.currency ?? '' })}</label>
-            <NumberInput
+            <NumberInput aria-label={t('cards.received_label', { currency: toCard?.currency ?? '' })}
               className={styles.numInput}
               value={toAmount}
               onChange={value => {

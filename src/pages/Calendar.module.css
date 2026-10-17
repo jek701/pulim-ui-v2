@@ -83,7 +83,7 @@
 }
 
 .day:active {
-  transform: scale(0.95);
+  scale: 0.98;
 }
 
 .today .dayNum {

@@ -4,7 +4,7 @@ import type { Card, Debt } from '../../types';
 import { formatAmount } from '../../utils/format';
 import { debtRemaining } from '../../utils/debtMath';
 import Modal from '../Modal';
-import { Select } from '../FormField';
+import AccountPicker from '../accounts/AccountPicker';
 import { NumberInput } from '../NumberInput';
 import formStyles from '../plastic/forms.module.css';
 
@@ -21,13 +21,14 @@ interface Props {
 const PayDebtModal = ({ debt, cards, initialAmount, onPay, onClose }: Props) => {
   const { t } = useTranslation();
   const [amount, setAmount] = useState(initialAmount ? String(initialAmount) : '');
-  const [cardId, setCardId] = useState(cards[0]?.id ?? '');
+  const eligibleCards = cards.filter(card => card.currency === debt.currency);
+  const [cardId, setCardId] = useState(eligibleCards[0]?.id ?? '');
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
 
   const remaining = debtRemaining(debt);
   const value = parseFloat(amount) || 0;
-  const canSave = value > 0 && !!cardId && !saving;
+  const canSave = value > 0 && eligibleCards.some(card => card.id === cardId) && !saving;
 
   const handlePay = async () => {
     if (!canSave) return;
@@ -45,6 +46,7 @@ const PayDebtModal = ({ debt, cards, initialAmount, onPay, onClose }: Props) => 
 
   return (
     <Modal
+      draft={{amount, cardId}}
       title={t('debts.modal_pay')}
       onClose={onClose}
       footer={
@@ -74,7 +76,7 @@ const PayDebtModal = ({ debt, cards, initialAmount, onPay, onClose }: Props) => 
       </div>
       <div>
         <label className={formStyles.fieldLabel}>{t('debts.payment_amount_label', { currency: debt.currency })}</label>
-        <NumberInput className={formStyles.numInput} placeholder="0" value={amount} onChange={setAmount} autoFocus />
+        <NumberInput aria-label={t('debts.payment_amount_label', { currency: debt.currency })} className={formStyles.numInput} placeholder="0" value={amount} onChange={setAmount} autoFocus />
         {remaining > 0 && (
           <div className={formStyles.amountChips}>
             <button
@@ -87,14 +89,14 @@ const PayDebtModal = ({ debt, cards, initialAmount, onPay, onClose }: Props) => 
           </div>
         )}
       </div>
-      {cards.length > 0 && (
-        <Select
+      {eligibleCards.length > 0 ? (
+        <AccountPicker
           label={t(debt.direction === 'owe_me' ? 'debts.deposit_to_card' : 'debts.pay_from_card')}
           value={cardId}
-          onChange={e => setCardId(e.target.value)}
-          options={cards.map(c => ({ value: c.id, label: `${c.name} (${formatAmount(c.balance, c.currency)})` }))}
+          onChange={setCardId}
+          cards={eligibleCards}
         />
-      )}
+      ) : <p className={formStyles.fieldHint}>{t('ui.no_currency_account', {currency: debt.currency})}</p>}
     </Modal>
   );
 };

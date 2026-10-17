@@ -363,3 +363,5 @@
   font-size: 14px;
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.3);
 }
+
+body:has([role="dialog"]) .fab { visibility: hidden; pointer-events: none; }

@@ -1,4 +1,3 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
 
 *, *::before, *::after {
   box-sizing: border-box;
@@ -8,10 +7,10 @@
 }
 
 :root {
-  --bg: #161618;
-  --surface: #242426;
-  --surface2: #323234;
-  --surface3: #424244;
+  --bg: #111113;
+  --surface: #1C1C1E;
+  --surface2: #2C2C2E;
+  --surface3: #3A3A3C;
   --accent: #7C3AED;
   --accent2: #9C63FF;
   --income: #30D158;
@@ -27,9 +26,21 @@
   --border: rgba(255, 255, 255, 0.08);
   --nav-bg: rgba(14, 14, 16, 0.94);
   --overlay: rgba(0, 0, 0, 0.65);
-  --r: 12px;
-  --r-sm: 8px;
-  --r-lg: 20px;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  --duration-press: 120ms;
+  --duration-fast: 180ms;
+  --duration-panel: 240ms;
+  --title-size: 24px;
+  --section-size: 17px;
+  --body-size: 15px;
+  --caption-size: 12px;
+  --r-card: 20px;
+  --card-gap: 12px;
+  --r: 16px;
+  --r-sm: 12px;
+  --r-lg: 24px;
   --nav: 76px;
   --app-height: 100dvh;
   --app-stable-height: 100dvh;
@@ -69,8 +80,8 @@
   --surface2: #F2F2F7;
   --surface3: #E5E5EA;
   --accent: #7C3AED;
-  --accent2: #9C63FF;
-  --income: #28A745;
+  --accent2: #6D28D9;
+  --income: #16803A;
   --income-bg: rgba(40, 167, 69, 0.12);
   --expense: #DC3545;
   --expense-bg: rgba(220, 53, 58, 0.12);
@@ -86,7 +97,8 @@
 
 html, body {
   height: 100%;
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', sans-serif;
+  font-optical-sizing: auto;
   background: var(--bg);
   color: var(--text);
   -webkit-font-smoothing: antialiased;
@@ -116,7 +128,17 @@ input, select, textarea, button {
   color: inherit;
 }
 
+a { color: var(--accent2); text-underline-offset: 3px; }
 button { cursor: pointer; }
+button, a, [role="button"] { touch-action: manipulation; }
+button, [role="button"] { user-select: none; -webkit-user-select: none; }
+button { transition: scale var(--duration-press) var(--ease-out); }
+button:disabled { cursor: default; }
+:where(button, a, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--accent2);
+  outline-offset: 3px;
+}
+:where(input, textarea, select)[aria-invalid="true"] { border-color: var(--expense); }
 
 /* Prevent iOS Telegram's WebView from zooming and shifting forms on focus. */
 html.telegram-mini-app input,
@@ -146,4 +168,22 @@ html.telegram-mini-app textarea {
 }
 
 /* ── Button tap feedback ── */
-button:active { transform: scale(0.94); transition: transform 0.08s ease; }
+button:active:not(:disabled):not([aria-disabled="true"]) { scale: 0.98; }
+
+@media (prefers-reduced-motion: reduce) {
+  button { transition: color 120ms, background-color 120ms, opacity 120ms; }
+  button:active:not(:disabled) { scale: 1; }
+  @keyframes fadeInUp { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes fadeInScale { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes popIn { from { opacity: 0; } to { opacity: 1; } }
+}
+
+/* Typography and materials shared by the Mini App's grouped lists and sheets. */
+h1 { letter-spacing: -.035em; }
+h2, h3 { letter-spacing: -.02em; }
+button:disabled { cursor: default; opacity: .45; }
+summary { -webkit-tap-highlight-color: transparent; }
+summary:focus-visible { outline: 2px solid var(--accent2); outline-offset: 3px; border-radius: 12px; }
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  :root { --nav-bg: var(--surface); }
+}

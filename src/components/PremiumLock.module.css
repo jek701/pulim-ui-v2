@@ -27,13 +27,13 @@
   background: linear-gradient(135deg, rgba(124, 58, 237, 0.08), rgba(236, 72, 153, 0.06));
   border: 1px solid rgba(124, 58, 237, 0.18);
   cursor: pointer;
-  transition: transform 0.12s, box-shadow 0.15s;
+  transition: transform 0.12s, box-shadow 0.15s, scale var(--duration-press) var(--ease-out);
   width: calc(100% - 32px);
   text-align: left;
 }
 
 .banner:active {
-  transform: scale(0.99);
+  scale: 0.98;
 }
 
 .bannerIcon {
@@ -122,10 +122,10 @@
   box-shadow: 0 8px 20px rgba(124, 58, 237, 0.35);
   border: none;
   cursor: pointer;
-  transition: transform 0.12s;
+  transition: transform 0.12s, scale var(--duration-press) var(--ease-out);
 }
 
-.previewBtn:active { transform: scale(0.97); }
+.previewBtn:active { scale: 0.98; }
 
 .iconLock {
   display: inline-flex;

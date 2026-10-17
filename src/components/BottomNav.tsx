@@ -74,11 +74,17 @@ const BottomNav = () => {
           key={id}
           className={`${styles.tab} ${activeTab === id ? styles.active : ''}`}
           aria-current={activeTab === id ? 'page' : undefined}
-          onPointerDown={() => prefetch(id)}
+          onKeyDown={event => {
+            if (event.key === 'Enter' || event.key === ' ') event.currentTarget.closest('nav')?.setAttribute('data-keyboard', 'true');
+          }}
+          onPointerDown={event => {
+            event.currentTarget.closest('nav')?.removeAttribute('data-keyboard');
+            prefetch(id);
+          }}
           onFocus={() => prefetch(id)}
           onClick={() => (id === activeTab ? requestTabReset() : setActiveTab(id))}
         >
-          <span className={styles.icon}><Icon size={20} /></span>
+          <span className={styles.icon}><Icon size={23} /></span>
           <span>{label}</span>
         </button>
       ))}

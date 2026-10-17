@@ -10,8 +10,6 @@ const AskAIWidget = ({ onOpen }: Props) => {
   const { t } = useTranslation();
   return (
     <button className={styles.card} onClick={onOpen} type="button">
-      <div className={styles.glow} aria-hidden="true" />
-      <div className={styles.shimmer} aria-hidden="true" />
       <div className={styles.content}>
         <div className={styles.iconWrap}>
           <HiSparkles size={22} className={styles.icon} />

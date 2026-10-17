@@ -1,10 +1,9 @@
 import { useState, useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { Card } from '../../types';
-import { formatAmount } from '../../utils/format';
 import { convert, getRateToBase, BASE_CURRENCY } from '../../utils/nbuRates';
 import { NumberInput } from '../NumberInput';
-import { Select } from '../FormField';
+import AccountPicker from './AccountPicker';
 import Modal from '../Modal';
 import styles from '../plastic/forms.module.css';
 
@@ -115,10 +114,10 @@ const TransferModal = ({ cards, fromId, onTransfer, onClose }: Props) => {
     }
   };
 
-  const options = cards.map(c => ({ value: c.id, label: `${c.name} (${formatAmount(c.balance, c.currency)})` }));
 
   return (
     <Modal
+      draft={{transferFromId, transferToId, transferAmount, transferToAmount}}
       title={t('cards.modal_transfer')}
       onClose={onClose}
       footer={
@@ -134,31 +133,29 @@ const TransferModal = ({ cards, fromId, onTransfer, onClose }: Props) => {
         </>
       }
     >
-      <Select
+      <AccountPicker
         label={t('cards.from')}
         value={transferFromId}
-        onChange={e => {
-          const id = e.target.value;
+        onChange={id => {
           setTransferFromId(id);
           if (id === transferToId) setTransferToId(transferFromId);
         }}
-        options={options}
+        cards={cards}
       />
-      <Select
+      <AccountPicker
         label={t('cards.to')}
         value={transferToId}
-        onChange={e => {
-          const id = e.target.value;
+        onChange={id => {
           setTransferToId(id);
           if (id === transferFromId) setTransferFromId(transferToId);
         }}
-        options={options}
+        cards={cards}
       />
       <div>
         <label className={styles.fieldLabel}>
           {t('cards.amount_label', { currency: transferFrom?.currency ?? '' })}
         </label>
-        <NumberInput
+        <NumberInput aria-label={t('cards.amount_label', { currency: transferFrom?.currency ?? '' })}
           className={styles.numInput}
           placeholder="0"
           value={transferAmount}
@@ -171,7 +168,7 @@ const TransferModal = ({ cards, fromId, onTransfer, onClose }: Props) => {
           <label className={styles.fieldLabel}>
             {t('cards.received_label', { currency: transferTo?.currency ?? '' })}
           </label>
-          <NumberInput
+          <NumberInput aria-label={t('cards.received_label', { currency: transferTo?.currency ?? '' })}
             className={styles.numInput}
             placeholder="0"
             value={transferToAmount}

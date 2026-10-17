@@ -62,6 +62,7 @@ const GoalFormModal = (props: Props) => {
 
   return (
     <Modal
+      draft={{name, icon, targetStr, currency, deadline, color}}
       title={editing ? t('savings.modal_edit') : t('savings.modal_new')}
       onClose={props.onClose}
       footer={

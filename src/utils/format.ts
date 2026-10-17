@@ -9,6 +9,7 @@ const localeOf = (l: string) => {
   if (!l) return 'uz-latn';
   if (l.startsWith('ru')) return 'ru';
   if (l.startsWith('uz')) return 'uz-latn';
+  if (l.startsWith('en')) return 'en';
   return 'uz-latn';
 };
 

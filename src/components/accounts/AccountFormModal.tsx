@@ -111,7 +111,7 @@ const AccountFormModal = (props: Props) => {
 
   if (step === 'type') {
     return (
-      <Modal title={t('accounts.choose_type')} onClose={props.onClose}>
+      <Modal key="account-type" title={t('accounts.choose_type')} onClose={props.onClose}>
         <div className={styles.typeList}>
           {TYPES.map((type, i) => {
             const locked = !props.isPremium && type !== 'debit';
@@ -139,7 +139,8 @@ const AccountFormModal = (props: Props) => {
   }
 
   return (
-    <Modal
+    <Modal key="account-form"
+      draft={{name, bank, currency, balanceStr, limitStr, dueDay, color, include}}
       title={editing ? t('cards.modal_edit_account') : t(`accounts.new_${cardType}`)}
       onClose={props.onClose}
       footer={
@@ -204,7 +205,7 @@ const AccountFormModal = (props: Props) => {
         <div className={formStyles.row2}>
           <div>
             <label className={formStyles.fieldLabel}>{t('cards.limit_label')}</label>
-            <NumberInput className={formStyles.numInput} placeholder="0" value={limitStr} onChange={setLimitStr} />
+            <NumberInput aria-label={t('cards.limit_label')} className={formStyles.numInput} placeholder="0" value={limitStr} onChange={setLimitStr} />
           </div>
           <Select
             label={t('cards.label_due')}
@@ -226,6 +227,7 @@ const AccountFormModal = (props: Props) => {
         <NumberInput
           className={formStyles.numInput}
           placeholder="0"
+          aria-label={editing ? t(isCredit ? 'cards.new_left_label' : 'cards.new_balance_label', {currency}) : t(isCredit ? 'cards.balance_credit_label' : 'cards.balance_debit_label')}
           value={balanceStr}
           onChange={setBalanceStr}
           allowNegative={!isCredit}

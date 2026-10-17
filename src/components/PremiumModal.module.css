@@ -36,7 +36,7 @@
   overflow-y: auto;
   overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
-  animation: slideUp 0.32s cubic-bezier(0.32, 0.72, 0, 1);
+  animation: slideUp 0.24s cubic-bezier(0.32, 0.72, 0, 1);
   position: relative;
   padding-bottom: calc(28px + var(--app-content-bottom));
 }
@@ -63,7 +63,7 @@
 }
 
 .sheetClosing {
-  animation: slideDown 0.24s cubic-bezier(0.4, 0, 1, 1) forwards;
+  animation: slideDown 0.24s var(--ease-out) forwards;
 }
 
 @keyframes slideDown { to { transform: translateY(100%); } }
@@ -257,11 +257,11 @@
   flex-direction: column;
   justify-content: center;
   gap: 4px;
-  transition: border-color 0.15s, transform 0.12s, background 0.15s;
+  transition: border-color 0.15s, transform 0.12s, background 0.15s, scale var(--duration-press) var(--ease-out);
 }
 
 .planCard:active {
-  transform: scale(0.98);
+  scale: 0.98;
 }
 
 .planCardSelected {
@@ -389,12 +389,12 @@
   border: none;
   cursor: pointer;
   box-shadow: 0 8px 24px rgba(124, 58, 237, 0.35);
-  transition: transform 0.12s ease, box-shadow 0.15s;
+  transition: transform 0.12s ease, box-shadow 0.15s, scale var(--duration-press) var(--ease-out);
   letter-spacing: 0.2px;
 }
 
 .ctaBtn:active {
-  transform: scale(0.985);
+  scale: 0.98;
   box-shadow: 0 4px 12px rgba(124, 58, 237, 0.3);
 }
 
@@ -429,3 +429,23 @@
   font-weight: 700;
   color: var(--text);
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .sheet { animation: fadeIn 120ms ease; }
+  .sheetClosing { animation: none; }
+}
+
+.hero { padding: 24px 24px 22px; background: linear-gradient(125deg, #5B21B6, #7C3AED); }
+.starBadge { width: 48px; height: 48px; margin: 0 auto 14px; animation: none; box-shadow: 0 0 0 5px rgba(255,255,255,.1); }
+.starBadge svg { width: 25px; height: 25px; }
+.heroTitle { font-size: 24px; }
+.heroSubtitle { font-size: 13px; line-height: 1.5; }
+.planDuration, .planPerMonth { font-size: 12px; }
+.planCardSelected { border-color: var(--accent2); }
+.cta { position: sticky; bottom: 0; z-index: 4; margin: 0; padding: 14px 16px max(14px, var(--app-content-bottom)); background: var(--surface); border-top: 1px solid var(--border); }
+.ctaBtn { background: var(--accent); border-radius: var(--r); }
+.close { width: 44px; height: 44px; }
+.footnote { font-size: 12px; }
+
+/* The sticky footer owns the safe-area padding; no content should peek below it. */
+.sheet { padding-bottom: 0; }

@@ -14,7 +14,7 @@ import {
   YAxis,
 } from 'recharts';
 import type { PieSectorShapeProps } from 'recharts';
-import { motion } from 'framer-motion';
+import { motion, useReducedMotion } from 'framer-motion';
 import { HiArrowPath } from 'react-icons/hi2';
 import { useTranslation } from 'react-i18next';
 import type { Currency } from '../types';
@@ -36,8 +36,8 @@ export interface FinancePieDatum {
 
 export interface FinanceLineDatum {
   day: number;
-  income: number;
-  expense: number;
+  income: number | null;
+  expense: number | null;
 }
 
 interface Props {
@@ -84,11 +84,12 @@ const InteractiveFinanceChart = ({
   tourTarget = false,
 }: Props) => {
   const { t, i18n } = useTranslation();
+  const reduceMotion = useReducedMotion();
   const isScrubbingPie = useRef(false);
   const selectedItem = pieData.find(item => item.categoryId === selectedCategoryId) ?? null;
   const activeCategoryId = selectedItem?.categoryId ?? null;
   const total = useMemo(() => pieData.reduce((sum, item) => sum + item.value, 0), [pieData]);
-  const hasLineData = lineData.some(item => item.income > 0 || item.expense > 0);
+  const hasLineData = lineData.some(item => (item.income ?? 0) > 0 || (item.expense ?? 0) > 0);
   const incomeVisible = view !== 'expense';
   const expenseVisible = view !== 'income';
   const centerLabel = selectedItem?.name ?? (
@@ -192,7 +193,8 @@ const InteractiveFinanceChart = ({
                   cornerRadius={7}
                   dataKey="value"
                   stroke="transparent"
-                  animationDuration={650}
+                  isAnimationActive={!reduceMotion}
+                  animationDuration={220}
                   shape={(sectorProps: PieSectorShapeProps, index: number) => {
                     const item = pieData[index];
                     const isActive = item?.categoryId === activeCategoryId;
@@ -205,10 +207,10 @@ const InteractiveFinanceChart = ({
                         }}
                         initial={false}
                         animate={{
-                          scale: !hasSelection ? 1 : isActive ? 1.055 : 0.965,
+                          transform: `scale(${reduceMotion || !hasSelection ? 1 : isActive ? 1.035 : 0.98})`,
                           opacity: !hasSelection || isActive ? 1 : 0.24,
                         }}
-                        transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+                        transition={{ duration: reduceMotion ? 0.12 : 0.18, ease: [0.23, 1, 0.32, 1] }}
                       >
                         <Sector {...sectorProps} />
                       </motion.g>
@@ -293,6 +295,7 @@ const InteractiveFinanceChart = ({
                   <button
                     type="button"
                     key={item.categoryId}
+                    aria-pressed={isSelected}
                     className={isSelected ? styles.pieBreakdownItemActive : ''}
                     onClick={() => onSelectCategory(isSelected ? null : item.categoryId)}
                   >
@@ -315,7 +318,7 @@ const InteractiveFinanceChart = ({
       ) : (
         <>
           <ResponsiveContainer width="100%" height={270}>
-            <LineChart data={lineData} margin={{ top: 14, right: 12, left: -8, bottom: 2 }} className={styles.rechart}>
+            <LineChart data={lineData} margin={{ top: 14, right: 12, left: 4, bottom: 2 }} className={styles.rechart}>
               <defs>
                 <linearGradient id="incomeLine" x1="0" y1="0" x2="1" y2="0">
                   <stop offset="0%" stopColor="#22C55E" />
@@ -331,15 +334,17 @@ const InteractiveFinanceChart = ({
                 dataKey="day"
                 axisLine={false}
                 tickLine={false}
-                interval={4}
-                tick={{ fontSize: 10, fill: 'var(--text3)' }}
-                tickFormatter={day => `${day} ${monthShort}`}
+                interval="preserveStartEnd"
+                minTickGap={24}
+                ticks={[1, 8, 15, 22, lineData.length]}
+                tick={{ fontSize: 12, fill: 'var(--text3)' }}
+                tickFormatter={day => String(day)}
               />
               <YAxis
                 axisLine={false}
                 tickLine={false}
-                width={47}
-                tick={{ fontSize: 10, fill: 'var(--text3)' }}
+                width={60}
+                tick={{ fontSize: 12, fill: 'var(--text3)' }}
                 tickFormatter={formatCompact}
               />
               <Tooltip
@@ -368,7 +373,8 @@ const InteractiveFinanceChart = ({
                   strokeWidth={3}
                   dot={false}
                   activeDot={{ r: 6, strokeWidth: 3, stroke: 'var(--surface)', fill: '#22C55E' }}
-                  animationDuration={600}
+                  isAnimationActive={!reduceMotion}
+                  animationDuration={220}
                 />
               )}
               {expenseVisible && (
@@ -379,7 +385,8 @@ const InteractiveFinanceChart = ({
                   strokeWidth={3}
                   dot={false}
                   activeDot={{ r: 6, strokeWidth: 3, stroke: 'var(--surface)', fill: '#F43F5E' }}
-                  animationDuration={600}
+                  isAnimationActive={!reduceMotion}
+                  animationDuration={220}
                 />
               )}
             </LineChart>

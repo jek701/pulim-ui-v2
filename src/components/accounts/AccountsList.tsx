@@ -1,4 +1,4 @@
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   DndContext,
@@ -24,7 +24,8 @@ import { telegramApp, tgAtLeast } from '../../utils/telegram';
 import { formatTotalsByCurrency } from '../../utils/format';
 import PlasticSection, { PlasticList, PlasticStack } from '../plastic/PlasticSection';
 import sectionStyles from '../plastic/PlasticSection.module.css';
-import AccountPlastic, { HIDDEN_AMOUNT } from './AccountPlastic';
+import { HIDDEN_AMOUNT } from './AccountPlastic';
+import AccountRow from './AccountRow';
 import styles from './AccountsList.module.css';
 
 const SECTIONS: { type: CardType; title: string }[] = [
@@ -76,8 +77,9 @@ function SortablePlastic({ card, index, hidden, onOpen, wasDragged }: {
       role="button"
       aria-label={card.name}
       onClick={() => { if (!wasDragged()) onOpen(card); }}
+      onKeyDown={event => { if (event.key === 'Enter') { event.preventDefault(); onOpen(card); } }}
     >
-      <AccountPlastic card={card} hidden={hidden} />
+      <AccountRow card={card} hidden={hidden} />
     </div>
   );
 }
@@ -95,6 +97,7 @@ interface Props {
 /** Accounts grouped into Cards / Credit / Cash; long-press drag reorders within a section. */
 const AccountsList = ({ cards, hidden, onOpen, onReorder, onDraggingChange }: Props) => {
   const { t } = useTranslation();
+  const [expanded, setExpanded] = useState<Partial<Record<CardType, boolean>>>({});
   // Suppresses the click that follows a drop so a reorder doesn't open the sheet.
   const lastDragEnd = useRef(0);
   const wasDragged = () => Date.now() - lastDragEnd.current < 250;
@@ -137,6 +140,8 @@ const AccountsList = ({ cards, hidden, onOpen, onReorder, onDraggingChange }: Pr
       {SECTIONS.map(({ type, title }) => {
         const section = cards.filter(c => c.cardType === type);
         if (section.length === 0) return null;
+        const excluded = type === 'credit' ? [] : section.filter(c => c.includeInTotalBalance === false);
+        const visible = section.filter(c => !excluded.includes(c) || expanded[type]);
         const total = type === 'credit'
           ? t('accounts.section_debt', { amount: formatTotalsByCurrency(section, c => Math.max(0, c.balance)) })
           : formatTotalsByCurrency(section.filter(c => c.includeInTotalBalance !== false), c => c.balance);
@@ -147,18 +152,21 @@ const AccountsList = ({ cards, hidden, onOpen, onReorder, onDraggingChange }: Pr
             count={section.length}
             total={total && (hidden ? HIDDEN_AMOUNT : total)}
           >
+            {type !== 'credit' && section.some(c => c.includeInTotalBalance === false) && (
+              <p className={styles.included}>{t('ui.included_accounts', { count: section.filter(c => c.includeInTotalBalance !== false).length, total: section.length })}</p>
+            )}
             <DndContext
               sensors={sensors}
               collisionDetection={closestCenter}
               modifiers={[restrictToSection]}
               autoScroll={false}
               onDragStart={handleDragStart}
-              onDragEnd={handleDragEnd(section)}
+              onDragEnd={handleDragEnd(visible)}
               onDragCancel={finishDrag}
             >
-              <SortableContext items={section.map(c => c.id)} strategy={verticalListSortingStrategy}>
+              <SortableContext items={visible.map(c => c.id)} strategy={verticalListSortingStrategy}>
                 <PlasticStack>
-                  {section.map(card => (
+                  {visible.map(card => (
                     <SortablePlastic
                       key={card.id}
                       card={card}
@@ -171,6 +179,7 @@ const AccountsList = ({ cards, hidden, onOpen, onReorder, onDraggingChange }: Pr
                 </PlasticStack>
               </SortableContext>
             </DndContext>
+            {excluded.length > 0 && <button type="button" className={styles.excludedToggle} aria-expanded={!!expanded[type]} onClick={() => setExpanded(current => ({...current, [type]: !current[type]}))}>{t(expanded[type] ? 'ui.hide_excluded' : 'ui.show_excluded', {count: excluded.length})}</button>}
           </PlasticSection>
         );
       })}

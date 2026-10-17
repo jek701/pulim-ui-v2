@@ -1,6 +1,6 @@
 import { useState, useMemo, useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import { HiPlus, HiTrash, HiPencil, HiCheck, HiCreditCard } from 'react-icons/hi2';
+import { HiEllipsisHorizontal, HiPlus, HiTrash, HiPencil, HiCheck, HiCreditCard } from 'react-icons/hi2';
 import { useApp } from '../context';
 import { useSubscriptions } from '../hooks/useSubscriptions';
 import type { NewSubscription } from '../hooks/useSubscriptions';
@@ -12,14 +12,18 @@ import { usePremiumGate, PremiumBanner } from '../components/PremiumLock';
 import { useConfirm } from '../components/ConfirmDialog';
 import { NumberInput } from '../components/NumberInput';
 import Modal from '../components/Modal';
+import AccountPicker from '../components/accounts/AccountPicker';
 import { Input, Select } from '../components/FormField';
 import PageLoader from '../components/PageLoader';
+import EmptyState from '../components/plastic/EmptyState';
 import { formatAmount, fromDateInput, toDateInput } from '../utils/format';
 import { CURRENCIES } from '../utils/currencies';
 import { BASE_CURRENCY, getRateToBase } from '../utils/nbuRates';
 import dayjs from '../utils/dayjs';
+import { calendarDaysUntil } from '../utils/calendarDays';
 import EmojiInput from '../components/EmojiInput';
 import styles from './Subscriptions.module.css';
+import actionStyles from '../components/ActionList.module.css';
 
 const PRESET_SERVICES = [
   { name: 'Netflix',          icon: '🎬' },
@@ -45,10 +49,7 @@ const toMonthly = (amount: number, cycle: BillingCycle) => {
   return amount;
 };
 
-const daysUntil = (ts: number) => {
-  const diff = ts - Date.now();
-  return Math.ceil(diff / 86400000);
-};
+const daysUntil = calendarDaysUntil;
 
 const fmtDate = (ts: number) => dayjs(ts).format('D MMM YYYY');
 
@@ -72,6 +73,8 @@ const Subscriptions = () => {
   const premiumGate = usePremiumGate();
   const { confirm, node: confirmNode } = useConfirm();
 
+  const [detailsId, setDetailsId] = useState<string | null>(null);
+  const detailSub = subscriptions.find(s => s.id === detailsId);
   const [showModal, setShowModal] = useState(false);
   const [editing, setEditing] = useState<string | null>(null);
   const [form, setForm] = useState<NewSubscription>(EMPTY());
@@ -276,7 +279,7 @@ const Subscriptions = () => {
             {active.map(s => {
               const days = daysUntil(s.nextBillingDate);
               const overdue = days < 0;
-              const soon = days >= 0 && days <= 3;
+              const soon = days >= 0 && days <= 7;
               const dueLabel = overdue
                 ? t('subscriptions.overdue', { n: Math.abs(days) })
                 : days === 0 ? t('subscriptions.due_today')
@@ -301,18 +304,8 @@ const Subscriptions = () => {
                       {dueLabel}
                     </p>
                     <p className={styles.dueFull}>{fmtDate(s.nextBillingDate)}</p>
-                    <div className={styles.actions}>
-                      <button className={styles.paidBtn} title={t('subscriptions.mark_paid_title')} onClick={() => handleMarkPaid(s.id)}>
-                        <HiCheck size={13} />
-                      </button>
-                      <button className={styles.editBtn} aria-label={t('common.edit')} onClick={() => openEdit(s.id)}>
-                        <HiPencil size={13} />
-                      </button>
-                      <button className={styles.delBtn} aria-label={t('common.delete')} onClick={() => handleDelete(s)}>
-                        <HiTrash size={13} />
-                      </button>
-                    </div>
                   </div>
+                    <button className={styles.moreBtn} aria-label={t('ui.details')} onClick={() => setDetailsId(s.id)}><HiEllipsisHorizontal size={20}/></button>
                 </div>
               );
             })}
@@ -334,14 +327,7 @@ const Subscriptions = () => {
                     <p className={styles.meta}>{formatAmount(s.amount, s.currency)} {cycleShort(s.cycle)}</p>
                   </div>
                 </div>
-                <div className={styles.actions}>
-                  <button className={styles.editBtn} onClick={() => openEdit(s.id)}>
-                    <HiPencil size={13} />
-                  </button>
-                  <button className={styles.delBtn} aria-label={t('common.delete')} onClick={() => handleDelete(s)}>
-                    <HiTrash size={13} />
-                  </button>
-                </div>
+                <button className={styles.moreBtn} aria-label={t('ui.details')} onClick={() => setDetailsId(s.id)}><HiEllipsisHorizontal size={20}/></button>
               </div>
             ))}
           </div>
@@ -349,17 +335,27 @@ const Subscriptions = () => {
       )}
 
       {subscriptions.length === 0 && (
-        <div className={styles.empty}>
-          <p>📡</p>
-          <p>{t('subscriptions.empty')}</p>
-          <p>{t('subscriptions.empty_hint')}</p>
-        </div>
+        <EmptyState title={t('subscriptions.empty')} hint={t('subscriptions.empty_hint')}
+          actionLabel={t('common.add')} onAction={openAdd} icon={<HiCreditCard size={30} />} />
       )}
+
+      {detailSub && <Modal title={detailSub.name} onClose={() => setDetailsId(null)}>
+        <div className={actionStyles.summary}>
+          <strong>{detailSub.icon} {formatAmount(detailSub.amount, detailSub.currency)}</strong>
+          <p>{cycleShort(detailSub.cycle)} · {fmtDate(detailSub.nextBillingDate)}</p>
+          {detailSub.note && <p>{detailSub.note}</p>}
+        </div>
+        <div className={actionStyles.list}>
+          {detailSub.isActive && <button onClick={() => { handleMarkPaid(detailSub.id); setDetailsId(null); }}><HiCheck size={20}/>{t('subscriptions.mark_paid_title')}</button>}
+          <button onClick={() => { openEdit(detailSub.id); setDetailsId(null); }}><HiPencil size={20}/>{t('common.edit')}</button>
+          <button className={actionStyles.danger} onClick={() => { void handleDelete(detailSub); setDetailsId(null); }}><HiTrash size={20}/>{t('common.delete')}</button>
+        </div>
+      </Modal>}
 
       {payingId && (() => {
         const s = subscriptions.find(s => s.id === payingId)!;
         const matchingCards = cards.filter(c => c.currency === s.currency);
-        const displayCards = matchingCards.length > 0 ? matchingCards : cards;
+        const displayCards = matchingCards;
         return (
           <Modal
             title={t('subscriptions.pay_modal_title')}
@@ -368,7 +364,7 @@ const Subscriptions = () => {
               <button
                 className={`${styles.saveBtn} ${(!payCardId || payConfirming) ? styles.disabled : ''}`}
                 onClick={handleConfirmPayment}
-                disabled={!payCardId || payConfirming}
+                disabled={!cards.some(card => card.id === payCardId && card.currency === s.currency) || payConfirming}
               >
                 <HiCheck size={16} /> {payConfirming ? t('common.saving') : t('subscriptions.pay_modal_confirm')}
               </button>
@@ -381,27 +377,9 @@ const Subscriptions = () => {
                 <p className={styles.paySubMeta}>{formatAmount(s.amount, s.currency)} {cycleShort(s.cycle)}</p>
               </div>
             </div>
-            <label className={styles.payCardLabel}>{t('subscriptions.pay_modal_label')}</label>
-            {displayCards.length === 0 ? (
-              <p className={styles.payNoCards}>{t('subscriptions.pay_modal_no_cards')}</p>
-            ) : (
-              <div className={styles.payCardGrid}>
-                {displayCards.map(card => (
-                  <button
-                    key={card.id}
-                    className={`${styles.payCardBtn} ${payCardId === card.id ? styles.payCardActive : ''}`}
-                    onClick={() => setPayCardId(card.id)}
-                  >
-                    <HiCreditCard size={18} />
-                    <div className={styles.payCardInfo}>
-                      <p className={styles.payCardName}>{card.name}</p>
-                      <p className={styles.payCardBank}>{card.bank}</p>
-                    </div>
-                    <span className={styles.payCardCur}>{card.currency}</span>
-                  </button>
-                ))}
-              </div>
-            )}
+            <AccountPicker label={t('subscriptions.pay_modal_label')} cards={displayCards} value={payCardId} onChange={setPayCardId}/>
+            {!displayCards.length && <p className={styles.payNoCards}>{t('ui.no_currency_account', {currency: s.currency})}</p>}
+            <p className={styles.paySubMeta}>{t('ui.payment_record_hint')}</p>
           </Modal>
         );
       })()}
@@ -409,6 +387,7 @@ const Subscriptions = () => {
       {showModal && (
         <Modal
           title={editing ? t('subscriptions.modal_edit') : t('subscriptions.modal_new')}
+          draft={{form, amtStr}}
           onClose={() => setShowModal(false)}
           footer={
             <>
@@ -416,7 +395,7 @@ const Subscriptions = () => {
               <button
                 className={`${styles.saveBtn} ${saving ? styles.disabled : ''}`}
                 onClick={handleSave}
-                disabled={saving}
+                disabled={saving || !form.name.trim() || !(parseFloat(amtStr) > 0) || !Number.isFinite(form.nextBillingDate)}
               >
                 <HiCheck size={16} /> {saving ? t('common.saving') : t('subscriptions.btn_save')}
               </button>
@@ -448,17 +427,11 @@ const Subscriptions = () => {
             onChange={e => set('name', e.target.value)}
           />
 
-          <EmojiInput
-            label={t('subscriptions.icon_label')}
-            value={form.icon}
-            onChange={ic => set('icon', ic)}
-            suggestions={ICONS}
-          />
-
           <div className={styles.rowFields}>
             <div className={styles.amountWrap}>
               <label className={styles.fieldLabel}>{t('common.amount')}</label>
               <NumberInput
+                aria-label={t('common.amount')}
                 className={styles.amountInput}
                 placeholder={t('subscriptions.amount_placeholder')}
                 value={amtStr}
@@ -487,6 +460,14 @@ const Subscriptions = () => {
             onChange={e => set('nextBillingDate', fromDateInput(e.target.value))}
           />
 
+          <details className={styles.additional}><summary>{t('ui.additional')}</summary>
+          <EmojiInput
+            label={t('subscriptions.icon_label')}
+            value={form.icon}
+            onChange={ic => set('icon', ic)}
+            suggestions={ICONS}
+          />
+
           <Input
             label={t('subscriptions.note_label')}
             placeholder={t('subscriptions.note_placeholder')}
@@ -497,12 +478,16 @@ const Subscriptions = () => {
           <div className={styles.toggleRow}>
             <span className={styles.toggleLabel}>{t('subscriptions.active_label')}</span>
             <button
+              role="switch"
+              aria-checked={form.isActive}
+              aria-label={t('subscriptions.active_label')}
               className={`${styles.toggle} ${form.isActive ? styles.toggleOn : ''}`}
               onClick={() => set('isActive', !form.isActive)}
             >
               <span className={styles.toggleThumb} />
             </button>
           </div>
+          </details>
         </Modal>
       )}
       {premiumGate.node}

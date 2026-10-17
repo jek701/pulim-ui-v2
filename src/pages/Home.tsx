@@ -12,6 +12,7 @@ import { useBudgets } from '../hooks/useBudgets';
 import AddTransactionModal from '../components/AddTransactionModal';
 import ReturnModal from '../components/ReturnModal';
 import PageLoader from '../components/PageLoader';
+import EmptyState from '../components/plastic/EmptyState';
 import ExchangeRatesWidget from '../components/ExchangeRatesWidget';
 import AskAIWidget from '../components/AskAIWidget';
 import AskAIChat from '../components/AskAIChat';
@@ -128,7 +129,6 @@ const Home = () => {
   const visibleBudgetRows = showAllBudgets ? budgetRows : budgetRows.slice(0, TOP_BUDGETS);
   const hiddenBudgetCount = budgetRows.length - TOP_BUDGETS;
 
-  const incomeBudget = budgets.find(b => b.categoryId === '__income__');
   const debtBudget = budgets.find(b => b.categoryId === '__debts__');
   const debtSpentThisMonth = monthTransactions
     .filter(t => t.source === 'debt_payment' && t.currency === 'UZS' && t.type === 'expense')
@@ -238,7 +238,23 @@ const Home = () => {
   );
 
   const renderBudget = () => {
-    if (!(budgetRows.length > 0 || incomeBudget || debtBudget || subscriptionBudget)) return null;
+    if (!budgets.some(budget => budget.categoryId !== '__income__' && budget.amount > 0)) {
+      return (
+        <div className={styles.budgetSetup}>
+          <HiChartPie size={24} aria-hidden />
+          <div>
+            <h2>{t('ui.budget_setup_title')}</h2>
+            <p>{t('ui.budget_setup_hint')}</p>
+            <button type="button" onClick={() => {
+              const url = new URL(window.location.href);
+              url.searchParams.set('section', 'budgets');
+              window.history.replaceState({}, '', `${url.pathname}${url.search}${url.hash}`);
+              setActiveTab('settings');
+            }}>{t('ui.budget_setup_action')} <HiChevronRight size={14} /></button>
+          </div>
+        </div>
+      );
+    }
     return (
         <div className={styles.budgetCard}>
           <p className={styles.budgetTitle}>{t('home.budget_title', { month: monthName })}</p>
@@ -397,11 +413,8 @@ const Home = () => {
       <div className={styles.section}>
         <p className={styles.sectionTitle}>{t('home.recent_title')}</p>
         {recentGrouped.length === 0 ? (
-          <div className={styles.empty}>
-            <p>🪙</p>
-            <p>{t('home.empty_transactions')}</p>
-            <p>{t('home.empty_transactions_hint')}</p>
-          </div>
+          <EmptyState title={t('home.empty_transactions')} hint={t('ui.empty_history_hint')}
+            actionLabel={t('common.add_transaction')} onAction={() => setShowAdd(true)} />
         ) : (
           <div className={styles.groups}>
             {recentGrouped.map(([dateLabel, txs]) => (
@@ -439,7 +452,7 @@ const Home = () => {
                           <p className={`${styles.txAmount} ${tx.source === 'transfer' ? styles.transfer : tx.type === 'income' ? styles.inc : styles.exp}`}>
                             {tx.source === 'transfer'
                                 ? tx.toAmount && tx.toCurrency && tx.toCurrency !== tx.currency
-                                    ? `${formatAmount(tx.amount, tx.currency)} → ${formatAmount(tx.toAmount, tx.toCurrency)}`
+                                    ? <><span>{formatAmount(tx.amount, tx.currency)}</span><span>→ {formatAmount(tx.toAmount, tx.toCurrency)}</span></>
                                     : formatAmount(tx.amount, tx.currency)
                                 : `${tx.type === 'income' ? '+' : '−'}${formatAmount(effectiveAmount, tx.currency)}`}
                           </p>
@@ -474,9 +487,11 @@ const Home = () => {
       ))}
 
       {/* FAB */}
-      <button className={styles.fab} aria-label={t('common.add_transaction')} onClick={() => setShowAdd(true)}>
-        <HiPlus size={26} />
-      </button>
+      {!(transactions.length === 0 && widgets.some(widget => widget.id === 'recent' && widget.enabled)) && (
+        <button className={styles.fab} aria-label={t('common.add_transaction')} onClick={() => setShowAdd(true)}>
+          <HiPlus size={26} />
+        </button>
+      )}
 
       {showAdd && (
         <AddTransactionModal

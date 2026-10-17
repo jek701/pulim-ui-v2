@@ -147,7 +147,15 @@ const SubpageHeader = ({title, subtitle, icon, onBack}: SubpageHeaderProps) => {
 const Settings = () => {
     const {t, i18n} = useTranslation();
     const {user, profile, saveProfile, linkedAuthMethods, activeTab, setActiveTab, tabResetNonce} = useApp();
-    const [view, setView] = useState<SettingsView>('home');
+    const [view, setView] = useState<SettingsView>(() => (
+        new URLSearchParams(window.location.search).get('section') === 'budgets' ? 'budgets' : 'home'
+    ));
+    useEffect(() => {
+        const url = new URL(window.location.href);
+        if (url.searchParams.get('section') !== 'budgets') return;
+        url.searchParams.delete('section');
+        window.history.replaceState({}, '', `${url.pathname}${url.search}${url.hash}`);
+    }, []);
     const pageRef = useRef<HTMLDivElement>(null);
     const [editingProfile, setEditingProfile] = useState(false);
     const [profileName, setProfileName] = useState(profile?.name ?? '');
@@ -414,6 +422,7 @@ const Settings = () => {
                             </span>
                             {profile?.notifications?.telegram.status !== 'reachable' && telegramBotUsername() && (
                                 <a
+                                    className={styles.inlineAction}
                                     href={`https://t.me/${telegramBotUsername()}?start=notify`}
                                     target="_blank"
                                     rel="noreferrer"
@@ -530,6 +539,7 @@ const Settings = () => {
             <section className={styles.menuSection}>
                 <p className={styles.sectionLabel}>{t('settings.planning_group')}</p>
                 <div className={styles.menuGroup}>
+                    <MenuRow icon={<HiCalendarDays size={19}/>} title={t('ui.calendar_entry')} onClick={() => setActiveTab('calendar')} />
                     <MenuRow
                         icon={<HiCalendarDays size={19}/>}
                         title={t('settings.section_planned_expenses')}
@@ -701,11 +711,11 @@ const Settings = () => {
 
         return (
             <div key={category.id} className={`${styles.catItem} ${expanded ? styles.catItemExpanded : ''}`}>
-                <div className={styles.catRow} onClick={() => setExpandedCat(expanded ? null : category.id)}>
+                <div className={styles.catRow}>
                     <div className={styles.catIconWrap} style={{background: category.color + '22'}}>
                         <span>{category.icon}</span>
                     </div>
-                    <span className={styles.catName}>{getCategoryDisplayName(category)}</span>
+                    <button type="button" className={styles.catName} aria-expanded={expanded} onClick={() => setExpandedCat(expanded ? null : category.id)}>{getCategoryDisplayName(category)}</button>
                     {subs.length > 0 && <span className={styles.subCount}>{subs.length}</span>}
                     <div className={styles.catRowActions}>
                         <button className={styles.catEditBtn} type="button" aria-label={t('common.edit')}
@@ -715,8 +725,7 @@ const Settings = () => {
                                 }}>
                             <HiPencil size={14}/>
                         </button>
-                        {expanded ? <HiChevronUp size={17} color="var(--text3)"/> :
-                            <HiChevronDown size={17} color="var(--text3)"/>}
+                        <button type="button" className={styles.catExpandBtn} aria-label={getCategoryDisplayName(category)} aria-expanded={expanded} onClick={() => setExpandedCat(expanded ? null : category.id)}>{expanded ? <HiChevronUp size={17}/> : <HiChevronDown size={17}/>}</button>
                     </div>
                 </div>
                 {expanded && (
@@ -862,7 +871,7 @@ const Settings = () => {
                             <span className={styles.budgetIcon}>📡</span>
                             <span className={styles.budgetName}>{t('settings.label_subscriptions')}</span>
                             <span
-                                className={styles.budgetAutoValue}>{formatAmount(getBudget('__subscription__')?.amount ?? 0)}</span>
+                                className={styles.budgetAutoValue}>{formatAmount(getBudget('__subscription__')?.amount ?? 0).replace(/\s*UZS$/, '')}</span>
                             <span className={styles.budgetCurrency}>UZS</span>
                         </div>
                     )}
@@ -1106,6 +1115,7 @@ const Settings = () => {
             {showAddCat && (
                 <Modal
                     title={t(editingCategory ? 'settings.modal_edit_category' : 'settings.modal_new_category')}
+                    draft={catForm}
                     onClose={closeCategoryModal}
                     footer={
                         <button className={`${styles.saveBtn} ${saving || !catForm.name.trim() ? styles.disabled : ''}`}
@@ -1182,6 +1192,7 @@ const Settings = () => {
             {showAddSub && (
                 <Modal
                     title={t(editingSubcategory ? 'settings.modal_edit_subcategory' : 'settings.modal_new_subcategory')}
+                    draft={subName}
                     onClose={closeSubcategoryModal}
                     footer={
                         <button className={`${styles.saveBtn} ${saving || !subName.trim() ? styles.disabled : ''}`}

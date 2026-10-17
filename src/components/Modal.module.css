@@ -39,7 +39,7 @@
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  animation: slideUp 0.28s cubic-bezier(0.32, 0.72, 0, 1);
+  animation: slideUp 0.24s cubic-bezier(0.32, 0.72, 0, 1);
 }
 
 .swipeLayer {
@@ -72,7 +72,7 @@
 }
 
 .sheetClosing {
-  animation: slideDown 0.24s cubic-bezier(0.4, 0, 1, 1) forwards;
+  animation: slideDown 0.24s var(--ease-out) forwards;
 }
 
 @keyframes slideDown {
@@ -117,7 +117,7 @@
 .close:active {
   background: var(--surface3);
   color: var(--text);
-  transform: scale(0.9);
+  scale: 0.98;
 }
 
 .body {
@@ -140,3 +140,16 @@
 .body:last-child {
   padding-bottom: max(24px, var(--app-content-bottom));
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .sheet { animation: fadeIn 120ms ease; }
+  .sheetClosing { animation: none; }
+}
+
+.close { width: 44px; height: 44px; flex-shrink: 0; }
+.close:active { transform: scale(.98); }
+.header { margin-bottom: 16px; padding: 8px 0 12px; gap: 12px; }
+.header h2 { overflow-wrap: anywhere; }
+
+.sheet { border: 1px solid var(--border); border-bottom: 0; border-radius: 28px 28px 0 0; }
+.header h2 { font-weight: 650; letter-spacing: -.02em; }
