@@ -140,7 +140,7 @@ const AskAIChat = ({ onClose }: Props) => {
     if (activeChatId === chatId) startNewChat();
   };
 
-  const language = i18n.language === 'ru' ? 'ru' : 'uz';
+  const language = (['en', 'ru', 'uz'].includes(i18n.language) ? i18n.language : 'uz') as 'en' | 'ru' | 'uz';
 
   const copyMessage = async (content: string, index: number) => {
     try {
