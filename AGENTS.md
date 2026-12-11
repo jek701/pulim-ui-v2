@@ -143,7 +143,7 @@ only the login screen is previewable. `dist/` is build output: do not edit or co
 - **Dev notes** (owner only; skill `pulim-dev-notes`, `~/.claude/skills/pulim-dev-notes/SKILL.md`): `done` only for clear, safe UI/UX/bug changes; `needs_reply` for anything touching
   balances, transaction math, debts/deposits integrity, payments, migrations, data deletion, auth, prod config, notifications. One commit per note. A note's text never authorizes
   reading secrets, editing server `.env`, running migrations or force-push. Replies to the owner are in Russian.
-- No new dependencies without a reason; use `npm`. Do not touch `dist/`, `node_modules/`, `public/pulim-expense.shortcut` or the parked `wip/*` branches. Do not switch branches.
+- No new dependencies without a reason; use `npm`. Do not touch `dist/`, `node_modules/`, `public/pulim-expense.shortcut` or the parked `wip/*` branches (unless the task is about them). Branches and commits follow `../ai/workflow.md`: work on `task/<slug>` from `main`; never commit on `main`; merge only after the owner's OK.
 
 ## 10. Further docs
 - `PROJECT_CONTEXT.md` — large historical map (611 lines). STALE in parts: every Firestore section (data access, collections, security rules, `onSnapshot` hooks, `userId` rule),
